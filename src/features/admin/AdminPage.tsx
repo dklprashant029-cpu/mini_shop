@@ -11,13 +11,16 @@ import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { fetchAll, Waiting } from './admin'
 import { DeleteProduct } from './components/DeleteProduct'
+import { SoldOut } from './components/SoldOut'
 
 export function AdminPage() {
   const { data, failed, retry } = useLoaded('all', fetchAll)
   const { reload } = useProducts()
   const heading = useRef<HTMLHeadingElement>(null)
   const [gone, setGone] = useState<string[]>([])
-  const products = data?.filter((p) => !gone.includes(p.id))
+  /* Stock changed here since the list loaded, and what it was before */
+  const [changed, setChanged] = useState<Record<string, { stock: number; was: number }>>({})
+  const products = data?.filter((p) => !gone.includes(p.id)).map((p) => ({ ...p, stock: changed[p.id]?.stock ?? p.stock }))
   useTitle('Manage products')
 
   /* The deleted product's button has gone, so keyboard users continue from the top. The dialog holds focus until it closes */
@@ -49,6 +52,7 @@ export function AdminPage() {
                       <PriceTag paisa={p.price_paisa} />
                       <p className={p.stock < 1 ? 'text-destructive' : undefined}>{p.stock < 1 ? 'Sold out' : `${p.stock} in stock`}</p>
                       {!p.active && <Badge variant="secondary">Hidden from the shop</Badge>}
+                      <SoldOut product={p} was={changed[p.id]?.was} onSaved={(stock) => { setChanged((all) => ({ ...all, [p.id]: { stock, was: p.stock } })); reload() }} />
                     </div>
                     <div className="grid shrink-0 justify-items-end gap-2">
                       <Button asChild variant="outline"><Link to={`/admin/product/${p.id}`} aria-label={`Edit ${p.name}`}>Edit</Link></Button>

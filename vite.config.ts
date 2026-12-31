@@ -62,7 +62,7 @@ const pwa = VitePWA({
     ],
   },
   workbox: {
-    globPatterns: ['**/*.{html,js,css,svg,png}'],
+    globPatterns: ['**/*.{html,js,css,svg,png,jpg}'],
     navigateFallback: '/index.html',
     navigateFallbackDenylist: [/^\/api\//],
     runtimeCaching: [{

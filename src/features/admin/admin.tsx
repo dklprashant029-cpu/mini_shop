@@ -107,6 +107,19 @@ export async function saveProduct(was: Product | null, details: Details, photo: 
   if (was && change.image_path && !was.image_path.startsWith('/')) await photos.remove([was.image_path])
 }
 
+/** Changes only the stock. Putting stock back works only while it is still 0, so it can't undo a newer number. */
+export async function saveStock(id: string, stock: number) {
+  let change = shop().from('products').update({ stock }).eq('id', id)
+  if (stock > 0) change = change.eq('stock', 0)
+  const { error } = await change.select('id').abortSignal(AbortSignal.timeout(15000)).single()
+  if (!error) return
+  console.warn('Stock was not changed:', error)
+  if (!error.code) throw new SaveError('We lost the connection while saving. Refresh the page to see the stock before you try again.')
+  if (error.code === '42501') throw new SaveError('This account isn’t allowed to change products.')
+  if (error.code === 'PGRST116') throw new SaveError('Nothing was changed. The product may have been changed or deleted: refresh the page to check.')
+  throw new SaveError('The stock couldn’t be changed. Please try again.')
+}
+
 /** Removes a product for good. The database refuses if it is in an order. */
 export async function deleteProduct({ id, image_path }: Product) {
   const { error } = await shop().from('products').delete().eq('id', id).select('id').abortSignal(AbortSignal.timeout(15000)).single()
