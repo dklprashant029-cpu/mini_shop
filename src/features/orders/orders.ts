@@ -44,8 +44,8 @@ export async function fetchOrder(id: string) {
 }
 
 /** A short number to read out; the full ID stays in the address. */
-export const orderNumber = ({ id }: Order) => id.slice(0, 8).toUpperCase()
+export const orderNumber = ({ id }: Pick<Order, 'id'>) => id.slice(0, 8).toUpperCase()
 
 /** The date and time in Nepal, wherever the phone is. */
-export const orderDate = ({ created_at }: Order) =>
+export const orderDate = ({ created_at }: Pick<Order, 'created_at'>) =>
   new Date(created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kathmandu' })

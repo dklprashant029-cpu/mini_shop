@@ -1,12 +1,14 @@
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { RatingLine } from '@/features/reviews/components/Stars'
+import type { Rating } from '@/features/reviews/reviews'
 import type { Product } from '../types'
 import { PriceTag } from './PriceTag'
 import { StockBadge } from './StockBadge'
 
 /** The name's link is stretched over the whole card; the button sits above it. */
-export function ProductCard({ product, onAdd }: { product: Product; onAdd?: (id: string) => void }) {
+export function ProductCard({ product, rating, onAdd }: { product: Product; rating?: Rating; onAdd?: (id: string) => void }) {
   return (
     <Card className="relative h-full gap-0 overflow-hidden py-0 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary">
       <img src={product.image_path} alt={product.image_alt} width={400} height={300} className="aspect-4/3 w-full object-cover" />
@@ -17,6 +19,7 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd?: (id:
           </h2>
           <StockBadge stock={product.stock} />
         </div>
+        {rating && <RatingLine {...rating} />}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
           <PriceTag paisa={product.price_paisa} />
           {onAdd && (

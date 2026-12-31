@@ -6,6 +6,7 @@ import { NotFoundPage } from '@/NotFoundPage'
 import { Button } from '@/components/ui/button'
 import { AdminPage } from '@/features/admin/AdminPage'
 import { RequireAdmin } from '@/features/admin/admin'
+import { DashboardPage } from '@/features/admin/DashboardPage'
 import { ProductFormPage } from '@/features/admin/ProductFormPage'
 import { AccountPage } from '@/features/auth/AccountPage'
 import { AuthProvider, RequireLogin, useAuth } from '@/features/auth/auth'
@@ -87,6 +88,7 @@ function Shell() {
           <Route path="orders/:id" element={<RequireLogin><OrderPage /></RequireLogin>} />
           <Route path="admin" element={<RequireLogin><RequireAdmin /></RequireLogin>}>
             <Route index element={<AdminPage />} />
+            <Route path="dashboard" element={<DashboardPage />} />
             <Route path="new" element={<ProductFormPage />} />
             <Route path="product/:id" element={<ProductFormPage />} />
           </Route>

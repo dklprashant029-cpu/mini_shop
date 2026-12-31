@@ -36,7 +36,10 @@ export function AdminPage() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 ref={heading} tabIndex={-1} className="outline-none text-2xl font-bold lg:text-4xl">Manage products</h1>
-        <Button asChild><Link to="/admin/new">Add a product</Link></Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild><Link to="/admin/new">Add a product</Link></Button>
+          <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard</Link></Button>
+        </div>
       </div>
       <div className="mt-6">
         {!products ? <Waiting what="the products" failed={failed} retry={retry} />

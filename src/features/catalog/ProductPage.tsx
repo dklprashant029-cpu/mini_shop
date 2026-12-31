@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { NotFoundPage } from '@/NotFoundPage'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/features/cart/cart'
+import { ReviewsSection } from '@/features/reviews/ReviewsSection'
 import { useTitle } from '@/lib/use-title'
 import { PriceTag } from './components/PriceTag'
 import { StockBadge } from './components/StockBadge'
@@ -41,6 +42,7 @@ function Details({ product }: { product: Product }) {
           </p>
         </div>
       </div>
+      <ReviewsSection key={product.id} product={product.id} />
     </>
   )
 }

@@ -12,6 +12,7 @@
 | Payment return | /checkout/return | Signed-in users, their own orders only |
 | My orders | /orders | Signed-in users, their own orders only |
 | Order or receipt | /orders/:id | The customer who made it |
+| Admin dashboard | /admin/dashboard | Admins |
 | Admin product list | /admin | Admins |
 | Add or edit a product | /admin/new and /admin/product/:id | Admins |
 
@@ -30,6 +31,7 @@ src/
     admin/       Products and images
     checkout/    Review and payment return
     orders/      Customer receipts
+    reviews/     Star ratings and comments
   components/ui/ Shared shadcn controls
   lib/           Supabase client and money helpers
 api/
@@ -51,7 +53,7 @@ Keep each feature's screens, components and data helpers together.
 ## Supabase tables
 
 The setup file is [supabase/schema.sql](../supabase/schema.sql).
-Run it once in the Supabase SQL Editor, then [002-delete-products.sql](../supabase/002-delete-products.sql) and [003-checkout.sql](../supabase/003-checkout.sql).
+Run it once in the Supabase SQL Editor, then [002-delete-products.sql](../supabase/002-delete-products.sql), [003-checkout.sql](../supabase/003-checkout.sql) and [006-reviews-and-dashboard.sql](../supabase/006-reviews-and-dashboard.sql).
 
 Use UUIDs for IDs and timestamps for created_at.
 Store money as whole paisa (100 paisa = NPR 1).
@@ -61,6 +63,7 @@ Store money as whole paisa (100 paisa = NPR 1).
 | products | id, name, description, price_paisa, stock, image_path, image_alt, active |
 | profiles | id (Auth user ID), role (customer or admin) |
 | orders | id, user_id, total_paisa, status, pidx (unique), transaction_id (unique), needs_review, created_at |
+| reviews | id, product_id, user_id, name, rating (1 to 5), comment, verified, created_at |
 | order_items | id, order_id, product_id, product_name, unit_price_paisa, quantity |
 
 Link orders.user_id to profiles.id.
@@ -80,6 +83,9 @@ These rules decide which rows a user can read or change.
 - Only the project owner assigns admins in Supabase.
 - Customers can read only their orders and those orders' items.
 - Only trusted server code can write orders and items.
+- Everyone can read reviews, but not which account wrote one. A customer has one review per product, written through save_review.
+- Customers can delete their own review and admins can delete any.
+- admin_dashboard gives admins totals without customer names or emails.
 
 ## Browser and server
 
