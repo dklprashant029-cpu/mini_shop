@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { useIsAdmin } from '@/features/admin/admin'
 import { useCart } from '@/features/cart/cart'
 import { supabase } from '@/lib/supabase'
@@ -26,8 +27,8 @@ export function AccountPage() {
   }
 
   return (
-    <div className="mx-auto grid max-w-md justify-items-start gap-4">
-      <h1 className="text-2xl font-bold lg:text-4xl">Your account</h1>
+    <Card className="mx-auto grid max-w-md p-6 md:p-8 justify-items-start gap-4">
+      <h1 className="text-3xl leading-tight lg:text-5xl">Your account</h1>
       <p className="wrap-anywhere">You’re signed in as <strong>{user?.email}</strong>.</p>
       <Button asChild><Link to="/orders">My orders</Link></Button>
       {isAdmin && <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard</Link></Button>}
@@ -35,6 +36,6 @@ export function AccountPage() {
       <Button variant="outline" aria-disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</Button>
       <p className="text-sm text-muted-foreground">Signing out also empties the cart on this device.</p>
       {problem && <p role="alert" className="text-destructive">{problem}</p>}
-    </div>
+    </Card>
   )
 }

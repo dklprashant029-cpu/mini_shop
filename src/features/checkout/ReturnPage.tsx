@@ -34,14 +34,14 @@ export function ReturnPage() {
   if (loading || failed) {
     return (
       <div className="grid gap-4">
-        <h1 className="text-2xl font-bold lg:text-4xl">Checking your payment</h1>
+        <h1 className="text-3xl leading-tight lg:text-5xl">Checking your payment</h1>
         <Waiting what="the result from Khalti" failed={failed} retry={retry} />
       </div>
     )
   }
   return (
     <div className="grid justify-items-start gap-4">
-      <h1 className="text-2xl font-bold lg:text-4xl">{says.title}</h1>
+      <h1 className="text-3xl leading-tight lg:text-5xl">{says.title}</h1>
       <p role="status" className="max-w-prose">{says.text}</p>
       <div className="flex flex-wrap gap-2">
         {status === 'pending' && <Button onClick={retry}>Check again</Button>}

@@ -1,3 +1,4 @@
+import { Banknote, PackageMinus, ReceiptText, Star, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -21,11 +22,14 @@ export function DashboardPage() {
   useTitle('Dashboard')
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold lg:text-4xl">Dashboard</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-glow p-6 text-on-glow shadow-card md:p-8">
+        <div className="grid gap-1">
+          <h1 className="text-3xl leading-tight lg:text-5xl">Dashboard</h1>
+          <p>Your sales, stock and reviews in one place.</p>
+        </div>
         <div className="flex flex-wrap gap-2">
-          <Button asChild><Link to="/admin">Manage products</Link></Button>
-          <Button variant="outline" onClick={() => setVersion((n) => n + 1)}>Refresh</Button>
+          <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin">Manage products</Link></Button>
+          <Button variant="outline" className="border-transparent text-foreground" onClick={() => setVersion((n) => n + 1)}>Refresh</Button>
         </div>
       </div>
       <div className="mt-6">
@@ -39,10 +43,10 @@ function Summary({ data, onChange }: { data: Dashboard; onChange: () => void }) 
   return (
     <div className="grid gap-6">
       <dl className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-4">
-        <Figure label="Sales this month" value={formatNpr(data.month_paisa)} note={`${formatNpr(data.sales_paisa)} in total`} />
-        <Figure label="Paid orders" value={data.paid} note={`${data.pending} waiting for payment`} />
-        <Figure label="Low or sold out" value={data.low_stock.length} note="Products with 5 or fewer left" />
-        <Figure label="Average rating" value={data.average === null ? 'None yet' : `${data.average.toFixed(1)} of 5`} note={`${data.reviews} ${data.reviews === 1 ? 'review' : 'reviews'}`} />
+        <Figure icon={Banknote} tint="bg-success/10 text-success" label="Sales this month" value={formatNpr(data.month_paisa)} note={`${formatNpr(data.sales_paisa)} in total`} />
+        <Figure icon={ReceiptText} tint="bg-brand/10 text-brand" label="Paid orders" value={data.paid} note={`${data.pending} waiting for payment`} />
+        <Figure icon={PackageMinus} tint="bg-destructive/10 text-destructive" label="Low or sold out" value={data.low_stock.length} note="Products with 5 or fewer left" />
+        <Figure icon={Star} tint="bg-warning/10 text-warning" label="Average rating" value={data.average === null ? 'None yet' : `${data.average.toFixed(1)} of 5`} note={`${data.reviews} ${data.reviews === 1 ? 'review' : 'reviews'}`} />
       </dl>
       {data.short_orders.length > 0 && (
         <Panel title="Paid orders without enough stock">
@@ -76,7 +80,7 @@ function Summary({ data, onChange }: { data: Dashboard; onChange: () => void }) 
             <Rows>{data.latest_reviews.map((r) => (
               <Row key={r.id}>
                 <div className="grid min-w-0 gap-1">
-                  <Link to={`/product/${r.product_id}`} className="inline-flex min-h-11 items-center font-semibold wrap-anywhere text-primary underline-offset-4 hover:underline">{r.product_name}</Link>
+                  <Link to={`/product/${r.product_id}`} className="inline-flex min-h-11 items-center font-semibold wrap-anywhere text-brand underline-offset-4 hover:underline">{r.product_name}</Link>
                   <Stars rating={r.rating} />
                   {r.comment && <p className="line-clamp-3 wrap-anywhere">{r.comment}</p>}
                   <p className="text-sm wrap-anywhere text-muted-foreground">{r.name}, {reviewDate(r)}</p>
@@ -91,10 +95,12 @@ function Summary({ data, onChange }: { data: Dashboard; onChange: () => void }) 
   )
 }
 
-function Figure({ label, value, note }: { label: string; value: ReactNode; note: string }) {
+function Figure({ icon: Icon, tint, label, value, note }: { icon: LucideIcon; tint: string; label: string; value: ReactNode; note: string }) {
   return (
     <Card className="gap-1 p-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dt className="flex items-start justify-between gap-2 text-sm text-muted-foreground">
+        {label}<span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-md ${tint}`}><Icon className="size-4" /></span>
+      </dt>
       <dd className="text-2xl font-bold wrap-anywhere">{value}</dd>
       <dd className="text-sm text-muted-foreground">{note}</dd>
     </Card>
@@ -102,7 +108,7 @@ function Figure({ label, value, note }: { label: string; value: ReactNode; note:
 }
 
 const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
-  <Card className="gap-4 p-4"><h2 className="text-xl font-bold">{title}</h2>{children}</Card>
+  <Card className="gap-4 p-4 md:p-6"><h2 className="text-2xl">{title}</h2>{children}</Card>
 )
 const Rows = ({ children }: { children: ReactNode }) => <ul className="grid divide-y">{children}</ul>
 const Row = ({ children }: { children: ReactNode }) => <li className="flex items-center justify-between gap-4 py-2">{children}</li>

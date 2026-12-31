@@ -15,7 +15,7 @@ export function OrdersPage() {
   useTitle('My orders')
   return (
     <>
-      <h1 className="text-2xl font-bold lg:text-4xl">My orders</h1>
+      <h1 className="text-3xl leading-tight lg:text-5xl">My orders</h1>
       <div className="mt-6">
         {!data ? <Waiting what="your orders" failed={failed} retry={retry} />
           : data.length === 0 ? (
@@ -38,7 +38,7 @@ function OrderCard({ order }: { order: Order }) {
   return (
     <Card className="h-full gap-2 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-bold">Order {number}</h2>
+        <h2 className="font-sans font-bold">Order {number}</h2>
         <OrderStatusBadge status={order.status} />
       </div>
       <p className="text-sm text-muted-foreground"><time dateTime={order.created_at}>{orderDate(order)}</time></p>

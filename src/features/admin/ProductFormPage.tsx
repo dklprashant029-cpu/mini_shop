@@ -111,10 +111,10 @@ function ProductForm({ product }: { product: Product | null }) {
   const picture = photo?.url ?? (product && photoUrl(product.image_path))
   return (
     <div className="mx-auto max-w-xl">
-      <Link to="/admin" className="inline-flex min-h-11 items-center gap-2 text-primary underline-offset-4 hover:underline">
+      <Link to="/admin" className="inline-flex min-h-11 items-center gap-2 text-brand underline-offset-4 hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" />Manage products
       </Link>
-      <h1 className="mt-2 text-2xl font-bold wrap-anywhere lg:text-4xl">{product ? `Edit ${product.name}` : 'Add a product'}</h1>
+      <h1 className="mt-2 text-3xl leading-tight wrap-anywhere lg:text-5xl">{product ? `Edit ${product.name}` : 'Add a product'}</h1>
       <form onSubmit={submit} noValidate className="mt-6 grid gap-6">
         <div className="grid gap-4">
           {picture && <img src={picture} alt={photo ? 'The photo you chose' : 'The photo in use now'} width={400} height={300} className="aspect-4/3 w-full max-w-xs rounded-lg border object-cover" />}
@@ -130,7 +130,7 @@ function ProductForm({ product }: { product: Product | null }) {
           <Field label="Number in stock" name="stock" inputMode="numeric" autoComplete="off" defaultValue={product?.stock} error={problems.stock} hint="0 shows as sold out." />
         </div>
         <label className="flex min-h-11 items-center gap-3">
-          <input type="checkbox" name="active" defaultChecked={product?.active ?? true} className="size-6 shrink-0 accent-primary" />
+          <input type="checkbox" name="active" defaultChecked={product?.active ?? true} className="size-6 shrink-0 accent-brand" />
           <span>Show in the shop <span className="block text-sm text-muted-foreground">Untick to hide it. You can bring it back any time.</span></span>
         </label>
         {failure && <p role="alert" className="text-destructive">{failure}</p>}

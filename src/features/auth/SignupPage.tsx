@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { supabase } from '@/lib/supabase'
 import { useTitle } from '@/lib/use-title'
 import { confirmUrl, explain, useAuth } from './auth'
@@ -18,16 +19,16 @@ export function SignupPage() {
   if (user) return <Navigate to={state?.from ?? '/account'} replace />
   if (loading) return <p role="status">Checking your account…</p>
 
-  const signIn = <Link to="/login" state={state} className="inline-flex min-h-11 items-center px-1 text-primary underline underline-offset-4">Sign in</Link>
+  const signIn = <Link to="/login" state={state} className="inline-flex min-h-11 items-center px-1 text-brand underline underline-offset-4">Sign in</Link>
 
   /* The same words whether or not the address already has an account */
   if (sentTo) return (
-    <div className="mx-auto grid max-w-md gap-4">
-      <h1 ref={(el) => el?.focus()} tabIndex={-1} className="text-2xl font-bold outline-none lg:text-4xl">Check your email</h1>
+    <Card className="mx-auto grid max-w-md p-6 md:p-8 gap-4">
+      <h1 ref={(el) => el?.focus()} tabIndex={-1} className="text-3xl leading-tight outline-none lg:text-5xl">Check your email</h1>
       <p className="wrap-anywhere">If {sentTo} is new here, we’ve sent it a link. Open the link to finish creating your account.</p>
       <ResendEmail email={sentTo} />
       <p>Already have an account? {signIn}</p>
-    </div>
+    </Card>
   )
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -46,9 +47,9 @@ export function SignupPage() {
   }
 
   return (
-    <div className="mx-auto grid max-w-md gap-6">
+    <Card className="mx-auto grid max-w-md p-6 md:p-8 gap-6">
       <div className="grid gap-2">
-        <h1 className="text-2xl font-bold lg:text-4xl">Create an account</h1>
+        <h1 className="text-3xl leading-tight lg:text-5xl">Create an account</h1>
         <p>We’ll email you a link to confirm your address. We only use your email for your account.</p>
       </div>
       <form onSubmit={submit} className="grid gap-4">
@@ -58,6 +59,6 @@ export function SignupPage() {
         <Button type="submit" aria-disabled={busy}>{busy ? 'Creating…' : 'Create account'}</Button>
       </form>
       <p>Already have an account? {signIn}</p>
-    </div>
+    </Card>
   )
 }

@@ -64,11 +64,14 @@ function Shell() {
     <div className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:p-4">Skip to content</a>
       {isSample && (
-        <p className="bg-muted px-4 py-2 text-center text-sm">Sample shop: the products, prices and stock are examples. Nothing here is for sale.</p>
+        <p className="mx-auto w-full max-w-4xl bg-glow px-4 py-2 text-center text-sm font-semibold text-on-glow md:rounded-b-lg">Sample shop: the products, prices and stock are examples. Nothing here is for sale.</p>
       )}
-      <header className="border-b bg-card">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2">
-          <Link to="/" className="flex min-h-11 items-center font-heading text-xl font-bold">{shopName}</Link>
+      {/* Stays in view on desktop only: phones already have the bar at the bottom */}
+      <header className="mx-auto w-full max-w-6xl px-2 pt-2 lg:sticky lg:top-0 lg:z-40 lg:px-4 lg:pt-3">
+        <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted py-1.5 pr-1.5 pl-3 lg:shadow-card">
+          <Link to="/" className="flex min-h-11 items-center gap-2 font-bold tracking-tight lg:text-lg">
+            <img src="/favicon.svg" alt="" width={28} height={28} className="size-7" />{shopName}
+          </Link>
           <div className="flex items-center gap-2">
             <Nav className="hidden lg:flex" isAdmin={isAdmin} onCart={openCart} />
             <Button variant="ghost" size="icon" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={flip}>
@@ -100,6 +103,7 @@ function Shell() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
+      <Footer />
       <Nav className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" isAdmin={isAdmin} onCart={openCart} />
       <CartSheet open={cartOpen} onOpenChange={setCartOpen} />
       <Toaster
@@ -111,27 +115,46 @@ function Shell() {
   )
 }
 
+function Footer() {
+  const link = 'inline-flex min-h-11 items-center underline-offset-4 hover:underline'
+  return (
+    <footer className="mt-8 border-t bg-muted">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 md:flex-row md:items-end md:justify-between">
+        <div className="grid gap-2">
+          <p className="font-heading text-2xl">{shopName}</p>
+          <p className="max-w-sm text-muted-foreground">Phone and laptop accessories, priced in Nepali rupees.</p>
+        </div>
+        <ul className="flex flex-wrap gap-x-6 font-semibold">
+          <li><Link to="/" className={link}>Browse the shop</Link></li>
+          <li><Link to="/orders" className={link}>Your orders</Link></li>
+          <li><Link to="/account" className={link}>Your account</Link></li>
+        </ul>
+      </div>
+    </footer>
+  )
+}
+
 /** One set of links: a bar at the bottom on phones and tablets, in the header on desktop. */
 function Nav({ className, isAdmin, onCart }: { className: string; isAdmin: boolean; onCart: () => void }) {
   const { count } = useCart()
   const { user } = useAuth()
   const { pathname, state } = useLocation()
   const signingIn = pathname === '/login' || pathname === '/signup'
-  const item = 'flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-sm lg:min-h-11 lg:flex-none lg:flex-row lg:gap-2 lg:px-4 lg:text-base hover:underline underline-offset-4'
+  const item = 'flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-sm lg:min-h-11 lg:flex-none lg:flex-row lg:gap-2 lg:rounded-md lg:px-4 lg:font-semibold hover:underline underline-offset-4 aria-[current=page]:font-bold aria-[current=page]:text-brand lg:aria-[current=page]:bg-card lg:aria-[current=page]:shadow-xs'
   return (
     <nav aria-label="Main" className={className}>
-      <NavLink to="/" end className={`${item} aria-[current=page]:font-bold aria-[current=page]:text-primary`}>
+      <NavLink to="/" end className={item}>
         <Store className="size-5" aria-hidden="true" />Shop
       </NavLink>
       <button type="button" className={item} aria-haspopup="dialog" onClick={onCart}>
         <ShoppingBag className="size-5" aria-hidden="true" />Cart ({count})
       </button>
       {isAdmin && (
-        <NavLink to="/admin/dashboard" className={`${item} aria-[current=page]:font-bold aria-[current=page]:text-primary`}>
+        <NavLink to="/admin/dashboard" className={item}>
           <LayoutDashboard className="size-5" aria-hidden="true" />Dashboard
         </NavLink>
       )}
-      <NavLink to={user ? '/account' : '/login'} state={user ? undefined : signingIn ? state : { from: pathname }} className={`${item} aria-[current=page]:font-bold aria-[current=page]:text-primary`}>
+      <NavLink to={user ? '/account' : '/login'} state={user ? undefined : signingIn ? state : { from: pathname }} className={item}>
         <User className="size-5" aria-hidden="true" />{user ? 'Account' : 'Sign in'}
       </NavLink>
     </nav>

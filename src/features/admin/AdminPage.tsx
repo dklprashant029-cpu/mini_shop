@@ -35,7 +35,7 @@ export function AdminPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 ref={heading} tabIndex={-1} className="outline-none text-2xl font-bold lg:text-4xl">Manage products</h1>
+        <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl leading-tight lg:text-5xl">Manage products</h1>
         <div className="flex flex-wrap gap-2">
           <Button asChild><Link to="/admin/new">Add a product</Link></Button>
           <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard</Link></Button>
@@ -48,11 +48,11 @@ export function AdminPage() {
             <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {products.map((p) => (
                 <li key={p.id}>
-                  <Card className="h-full flex-row items-start gap-4 p-4">
+                  <Card className="h-full flex-row items-start gap-3 p-4 md:gap-4">
                     <img src={photoUrl(p.image_path)} alt="" width={80} height={60} className="aspect-4/3 w-16 shrink-0 md:w-20 rounded-md border object-cover" />
                     <div className="grid min-w-0 grow gap-1">
-                      <h2 className="font-bold wrap-anywhere">{p.name}</h2>
-                      <PriceTag paisa={p.price_paisa} />
+                      <h2 className="font-sans font-bold wrap-anywhere">{p.name}</h2>
+                      <p className="text-sm md:text-base"><PriceTag paisa={p.price_paisa} /></p>
                       <p className={p.stock < 1 ? 'text-destructive' : undefined}>{p.stock < 1 ? 'Sold out' : `${p.stock} in stock`}</p>
                       {!p.active && <Badge variant="secondary">Hidden from the shop</Badge>}
                       <SoldOut product={p} was={changed[p.id]?.was} onSaved={(stock) => { setChanged((all) => ({ ...all, [p.id]: { stock, was: p.stock } })); reload() }} />

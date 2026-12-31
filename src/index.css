@@ -4,34 +4,58 @@
 /* Dark mode is the .dark class on <html>, set in index.html and by the theme button */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Free fonts kept with the shop, so they work offline. Licences are beside them. */
+@font-face { font-family: 'DM Serif Display'; src: url('/fonts/dm-serif-display.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Manrope'; src: url('/fonts/manrope.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+
 /* Colours from docs/STYLE.md. Change them here and nowhere else. */
 :root {
   color-scheme: light;
-  --background: #F8FAFC;
+  --background: #FFFFFF;
   --card: #FFFFFF;
-  --foreground: #0F172A;
-  --primary: #1D4ED8;
+  --foreground: #171717;
+  --primary: #171717;
   --primary-foreground: #FFFFFF;
-  --muted: #F1F5F9;
-  --muted-foreground: #475569;
-  --border: #64748B;
+  --brand: #6D28D9;
+  --muted: #F6F6F9;
+  --muted-foreground: #57575F;
+  --border: #E2E2E9;
+  --input: #82828C;
   --success: #166534;
+  --warning: #92400E;
   --destructive: #991B1B;
-  --radius: 12px;
+  --ink-1: #7C3AED;
+  --ink-2: #2563EB;
+  --ink-3: #0F766E;
+  --shade: rgb(23 23 23 / 0.10);
+  --radius: 16px;
+  /* The gradient strip is the same in both themes, with white words on it */
+  --glow-1: #7C3AED;
+  --glow-2: #2563EB;
+  --glow-3: #0F766E;
+  --on-glow: #FFFFFF;
 }
 
+/* Also used on a single section, to keep it black in both themes */
 .dark {
   color-scheme: dark;
-  --background: #0F172A;
-  --card: #1E293B;
-  --foreground: #F8FAFC;
-  --primary: #93C5FD;
-  --primary-foreground: #172554;
-  --muted: #334155;
-  --muted-foreground: #CBD5E1;
-  --border: #94A3B8;
+  --background: #0A0A0A;
+  --card: #161618;
+  --foreground: #FAFAFA;
+  --primary: #FAFAFA;
+  --primary-foreground: #171717;
+  --brand: #C4B5FD;
+  --muted: #1F1F23;
+  --muted-foreground: #B4B4BD;
+  --border: #303037;
+  --input: #7E7E89;
   --success: #86EFAC;
+  --warning: #FCD34D;
   --destructive: #FCA5A5;
+  --ink-1: #C4B5FD;
+  --ink-2: #93C5FD;
+  --ink-3: #5EEAD4;
+  --shade: rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -44,7 +68,10 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --color-ring: var(--primary);
+  --color-ring: var(--brand);
+  --color-brand: var(--brand);
+  --color-warning: var(--warning);
+  --color-on-glow: var(--on-glow);
   --color-success: var(--success);
   --color-destructive: var(--destructive);
   /* Names shadcn/ui controls expect, pointed at the same colours */
@@ -54,19 +81,45 @@
   --color-secondary-foreground: var(--foreground);
   --color-accent: var(--muted);
   --color-accent-foreground: var(--foreground);
-  --color-input: var(--border);
+  --color-input: var(--input);
   --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 4px);
-  --font-heading: system-ui, sans-serif;
-  --font-sans: system-ui, sans-serif;
+  --radius-md: 10px;
+  --shadow-card: 0 1px 2px var(--shade), 0 10px 24px -16px var(--shade);
+  --shadow-lift: 0 1px 2px var(--shade), 0 20px 32px -14px var(--shade);
+  --shadow-button: 0 0 0 3px color-mix(in srgb, var(--primary) 34%, transparent), 0 10px 18px -6px var(--shade);
+  --font-heading: 'DM Serif Display', Georgia, serif;
+  --font-sans: 'Manrope', system-ui, sans-serif;
 }
 
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background font-sans text-foreground; }
-  h1, h2, h3 { @apply font-heading; }
+  /* The heading font has one weight; without this, browsers smear it to fake a bold */
+  h1, h2 { @apply font-heading; font-synthesis: none; }
   button:not(:disabled) { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+}
+
+/* White words go on this. The plain colour is there for browsers and checks that skip gradients */
+@utility bg-glow {
+  background-color: var(--glow-1);
+  background-image: linear-gradient(100deg, var(--glow-1), var(--glow-2) 55%, var(--glow-3));
+}
+
+/* Words filled with the gradient. `color` stays a readable colour if the fill isn't supported */
+@utility text-glow {
+  color: var(--brand);
+  background-image: linear-gradient(95deg, var(--ink-1), var(--ink-2) 55%, var(--ink-3));
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* A quiet grid of dots that fades out at the edges, behind the words */
+@utility bg-dots {
+  background-image: radial-gradient(circle, var(--input) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  opacity: 0.35;
+  mask-image: radial-gradient(ellipse at center, black 10%, transparent 72%);
 }
 
 @media (prefers-reduced-motion: reduce) {

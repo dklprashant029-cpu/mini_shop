@@ -42,7 +42,7 @@ export function ReviewsSection({ product }: { product: string }) {
   return (
     <section aria-labelledby="reviews" className="mt-8 grid gap-6 border-t pt-6">
       <div className="grid gap-2">
-        <h2 id="reviews" ref={heading} tabIndex={-1} className="scroll-mt-4 text-2xl font-bold outline-none">Reviews</h2>
+        <h2 id="reviews" ref={heading} tabIndex={-1} className="scroll-mt-4 text-3xl lg:scroll-mt-28 outline-none">Reviews</h2>
         {reviews.length > 0 && <RatingLine average={Math.round(average * 10) / 10} total={reviews.length} />}
       </div>
       {savedAt !== null ? <p>Reviews need an internet connection.</p>
@@ -64,7 +64,7 @@ export function ReviewsSection({ product }: { product: string }) {
                       </div>
                       <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                         <time dateTime={r.created_at}>{reviewDate(r)}</time>
-                        {r.verified && <Badge variant="outline" className="text-success">Bought here</Badge>}
+                        {r.verified && <Badge className="bg-success/10 text-success">Bought here</Badge>}
                       </p>
                       {r.comment && <p className="whitespace-pre-line wrap-anywhere">{r.comment}</p>}
                       {(r.id === data.mine || isAdmin) && !(r.id === data.mine && editing) && (

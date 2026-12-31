@@ -47,7 +47,7 @@ export function ReviewForm({ product, was, onSaved, onCancel }: { product: strin
         <legend className="font-medium">Your rating</legend>
         <div className="flex flex-wrap items-center">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="relative grid size-11 cursor-pointer place-items-center rounded-md text-primary has-focus-visible:outline-2 has-focus-visible:outline-primary">
+            <label key={n} className="relative grid size-11 cursor-pointer place-items-center rounded-md text-brand has-focus-visible:outline-2 has-focus-visible:outline-brand">
               <input type="radio" name={`${id}-rating`} value={n} checked={rating === n} onChange={() => setRating(n)} aria-label={`${n} ${n === 1 ? 'star' : 'stars'}, ${words[n]}`} className="absolute inset-0 size-full cursor-pointer opacity-0" />
               <Star className={`size-7 ${n <= rating ? 'fill-current' : ''}`} aria-hidden="true" />
             </label>

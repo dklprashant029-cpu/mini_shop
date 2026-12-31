@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge'
 import type { OrderStatus } from '../orders'
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  if (status === 'paid') return <Badge variant="outline" className="text-success">Paid</Badge>
-  if (status === 'failed') return <Badge variant="outline" className="text-destructive">Payment failed</Badge>
-  return <Badge variant="outline">Payment pending</Badge>
+  if (status === 'paid') return <Badge className="bg-success/10 text-success">Paid</Badge>
+  if (status === 'failed') return <Badge className="bg-destructive/10 text-destructive">Payment failed</Badge>
+  return <Badge className="bg-warning/10 text-warning">Payment pending</Badge>
 }

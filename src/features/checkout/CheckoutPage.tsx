@@ -12,7 +12,7 @@ export function CheckoutPage({ onCart }: { onCart: () => void }) {
   useTitle('Review your order')
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold lg:text-4xl">Review your order</h1>
+      <h1 className="text-3xl leading-tight lg:text-5xl">Review your order</h1>
       <WhenLoaded><Review onCart={onCart} /></WhenLoaded>
     </div>
   )
@@ -62,7 +62,7 @@ function Review({ onCart }: { onCart: () => void }) {
           {lines.map(({ product, quantity }) => (
             <li key={product.id} className="grid gap-1 border-b py-4">
               <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-                <h2 className="font-bold wrap-anywhere">{product.name}</h2>
+                <h2 className="font-sans font-bold wrap-anywhere">{product.name}</h2>
                 <PriceTag paisa={product.price_paisa * quantity} />
               </div>
               <p className="text-sm text-muted-foreground">{quantity} × <PriceTag paisa={product.price_paisa} /></p>

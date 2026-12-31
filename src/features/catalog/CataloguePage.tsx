@@ -2,6 +2,8 @@ import { useCart } from '@/features/cart/cart'
 import { fetchRatings } from '@/features/reviews/reviews'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
+import { GoodToKnow } from './components/GoodToKnow'
+import { Hero } from './components/Hero'
 import { ProductCard } from './components/ProductCard'
 import { useProducts, WhenLoaded } from './products'
 
@@ -13,17 +15,18 @@ export function CataloguePage() {
   useTitle()
   return (
     <>
-      <h1 className="text-2xl font-bold lg:text-4xl">Our products</h1>
+      <Hero />
       <WhenLoaded>
         {products.length === 0 ? (
           <p className="mt-6">There is nothing in the shop right now. Please check back later.</p>
         ) : (
-          <ul className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul id="products" tabIndex={-1} aria-label="Products" className="mt-6 grid scroll-mt-4 gap-6 outline-none lg:scroll-mt-24 md:grid-cols-2 lg:grid-cols-3">
             {products.map((p) => (
               <li key={p.id}><ProductCard product={p} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>
             ))}
           </ul>
         )}
+        <GoodToKnow />
       </WhenLoaded>
     </>
   )

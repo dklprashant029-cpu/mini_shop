@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { supabase } from '@/lib/supabase'
 import { useTitle } from '@/lib/use-title'
 import { badLink, explain, useAuth } from './auth'
@@ -36,9 +37,9 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto grid max-w-md gap-6">
+    <Card className="mx-auto grid max-w-md p-6 md:p-8 gap-6">
       <div className="grid gap-2">
-        <h1 className="text-2xl font-bold lg:text-4xl">Welcome back</h1>
+        <h1 className="text-3xl leading-tight lg:text-5xl">Welcome back</h1>
         <p>Sign in to your account. Anything in your cart stays there.</p>
       </div>
       {badLink && <p role="alert">That confirmation link has expired or was already used. Try signing in; if you still need to confirm your email, we can send a new link.</p>}
@@ -49,7 +50,7 @@ export function LoginPage() {
         <Button type="submit" aria-disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
       </form>
       {unconfirmed && <ResendEmail email={unconfirmed} />}
-      <p>New here? <Link to="/signup" state={state} className="inline-flex min-h-11 items-center px-1 text-primary underline underline-offset-4">Create an account</Link></p>
-    </div>
+      <p>New here? <Link to="/signup" state={state} className="inline-flex min-h-11 items-center px-1 text-brand underline underline-offset-4">Create an account</Link></p>
+    </Card>
   )
 }

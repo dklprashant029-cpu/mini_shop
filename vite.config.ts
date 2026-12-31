@@ -53,8 +53,8 @@ const pwa = VitePWA({
     lang: 'en',
     start_url: '/',
     display: 'standalone',
-    background_color: '#F8FAFC',
-    theme_color: '#1D4ED8',
+    background_color: '#FFFFFF',
+    theme_color: '#171717',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -65,7 +65,7 @@ const pwa = VitePWA({
     /* Without these a new version waits until every tab of the shop is closed. The plugin doesn't add them for script-defer */
     skipWaiting: true,
     clientsClaim: true,
-    globPatterns: ['**/*.{html,js,css,svg,png,jpg}'],
+    globPatterns: ['**/*.{html,js,css,svg,png,jpg,woff2}'],
     navigateFallback: '/index.html',
     navigateFallbackDenylist: [/^\/api\//],
     runtimeCaching: [{

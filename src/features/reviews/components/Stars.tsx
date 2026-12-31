@@ -4,7 +4,7 @@ import type { Rating } from '../reviews'
 /** Five stars, read out as one sentence. */
 export function Stars({ rating }: { rating: number }) {
   return (
-    <span role="img" aria-label={`${rating} out of 5 stars`} className="inline-flex shrink-0 gap-0.5 text-primary">
+    <span role="img" aria-label={`${rating} out of 5 stars`} className="inline-flex shrink-0 gap-0.5 text-brand">
       {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`size-4 ${n <= Math.round(rating) ? 'fill-current' : ''}`} aria-hidden="true" />)}
     </span>
   )
