@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { PriceTag } from '@/features/catalog/components/PriceTag'
+import { useProducts } from '@/features/catalog/products'
 import { useCart } from './cart'
 import { CartSummary } from './components/CartSummary'
 import { QuantityStepper } from './components/QuantityStepper'
 
 export function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { lines, count, setQuantity, remove } = useCart()
+  const { savedAt } = useProducts()
   const title = useRef<HTMLHeadingElement>(null)
   const opener = useRef<Element | null>(null)
   const go = useNavigate()
@@ -55,7 +57,7 @@ export function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
                 </li>
               ))}
             </ul>
-            <SheetFooter className="border-t pb-[max(1rem,env(safe-area-inset-bottom))]"><CartSummary items={lines} onCheckout={checkOut} /></SheetFooter>
+            <SheetFooter className="border-t pb-[max(1rem,env(safe-area-inset-bottom))]"><CartSummary items={lines} offline={savedAt !== null} onCheckout={checkOut} /></SheetFooter>
           </>
         )}
       </SheetContent>

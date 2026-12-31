@@ -15,6 +15,7 @@ import { CartSheet } from '@/features/cart/CartSheet'
 import { CartProvider, useCart } from '@/features/cart/cart'
 import { CataloguePage } from '@/features/catalog/CataloguePage'
 import { ProductPage } from '@/features/catalog/ProductPage'
+import { OfflineNotice } from '@/features/catalog/components/OfflineNotice'
 import { ProductsProvider } from '@/features/catalog/products'
 import { isSample, shopName } from '@/features/catalog/shop-data'
 import { CheckoutPage } from '@/features/checkout/CheckoutPage'
@@ -72,6 +73,7 @@ function Shell() {
           </div>
         </div>
       </header>
+      <OfflineNotice />
       <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-6xl grow px-4 py-6 outline-none lg:py-8">
         <Routes>
           <Route index element={<CataloguePage />} />

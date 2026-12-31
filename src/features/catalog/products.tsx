@@ -1,11 +1,13 @@
 import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
+import { keepPhotos, readSaved, saveCatalogue } from './offline'
 import type { Product } from './types'
 
 /** Rejects if the shop can't be reached, so the page can offer another try. */
 async function fetchProducts(): Promise<Product[]> {
   if (!supabase) throw new Error('Supabase is not set up')
+  if (!navigator.onLine) throw new Error('No internet connection')
   const { data, error } = await supabase
     .from('products')
     .select('id, name, description, price_paisa, stock, image_path, image_alt, active')
@@ -22,7 +24,8 @@ export function photoUrl(path: string) {
   return path.startsWith('/') || !supabase ? path : supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl
 }
 
-type Products = { products: Product[]; status: 'loading' | 'ready' | 'failed'; busy: boolean; retry: () => void; reload: () => void }
+/** `savedAt` is set while the shop can't be reached and these are the products saved on this device at that time. */
+type Products = { products: Product[]; savedAt: number | null; status: 'loading' | 'ready' | 'failed'; busy: boolean; retry: () => void; reload: () => void }
 
 const ProductsContext = createContext<Products | null>(null)
 
@@ -34,6 +37,7 @@ export function useProducts() {
 
 export function ProductsProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>([])
+  const [savedAt, setSavedAt] = useState<number | null>(null)
   const [status, setStatus] = useState<Products['status']>('loading')
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(true)
@@ -42,8 +46,21 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     let current = true
     fetchProducts()
       .then(
-        (list) => { if (current) { setProducts(list); setStatus('ready') } },
-        (error) => { if (current) { console.warn('Products did not load:', error); setStatus('failed') } },
+        (list) => {
+          if (!current) return
+          setProducts(list)
+          setSavedAt(null)
+          setStatus('ready')
+          saveCatalogue(list)
+          keepPhotos(list)
+        },
+        (error) => {
+          if (!current) return
+          console.warn('Products did not load:', error)
+          const saved = readSaved()
+          if (saved) { setProducts(saved.products); setSavedAt(saved.at) }
+          setStatus(saved ? 'ready' : 'failed')
+        },
       )
       .finally(() => { if (current) setBusy(false) })
     return () => { current = false }
@@ -52,7 +69,24 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   /* After an admin's change: always asks again, even if an older request is still on its way */
   const reload = () => { setBusy(true); setAttempt((n) => n + 1) }
   const retry = () => { if (!busy) reload() }
-  return <ProductsContext value={{ products, status, busy, retry, reload }}>{children}</ProductsContext>
+
+  /* Losing the connection shows the saved products; getting it back fetches today's prices */
+  useEffect(() => {
+    addEventListener('online', reload)
+    addEventListener('offline', reload)
+    return () => { removeEventListener('online', reload); removeEventListener('offline', reload) }
+  }, [])
+
+  /* Browsers don't always say when the connection returns, so keep looking while saved products are shown */
+  useEffect(() => {
+    if (savedAt === null) return
+    const look = () => { if (!document.hidden && navigator.onLine) reload() }
+    const timer = setInterval(look, 20000)
+    document.addEventListener('visibilitychange', look)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look) }
+  }, [savedAt])
+
+  return <ProductsContext value={{ products, savedAt, status, busy, retry, reload }}>{children}</ProductsContext>
 }
 
 /** Shows its children once the products are here, and says what is happening until then. */

@@ -42,6 +42,8 @@ Keep each feature's screens, components and data helpers together.
 
 - Step 9 uses `vite-plugin-pwa` in `vite.config.ts` and icons in `public/icons/`.
   The plugin generates `dist/manifest.webmanifest` and the service worker `dist/sw.js`.
+  The service worker keeps only the shop's files and product photos. `src/features/catalog/offline.ts` saves the public catalogue.
+  Never save accounts, orders or payments. Offline mode works in the built shop, not in `npm run dev`.
 - Optional step 10 adds `capacitor.config.ts` and native project folders `android/` and `ios/`.
   Capacitor copies the React build from `dist/`.
   Keep the API on Vercel and call its HTTPS address from the native app.

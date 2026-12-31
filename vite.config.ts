@@ -4,6 +4,7 @@ import { parseEnv } from 'node:util'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
 /** Runs api/payment.ts inside `npm run dev`, as Vercel does online. The keys stay on this side; the browser never gets them. */
 function paymentApi(): Plugin {
@@ -36,7 +37,43 @@ function paymentApi(): Plugin {
   }
 }
 
+/**
+ * Makes the shop installable and writes the service worker that keeps its files for offline use.
+ * It must never keep accounts, orders or payments: only the shop's own files and product photos
+ * are listed here. products.tsx saves the public catalogue itself.
+ */
+const pwa = VitePWA({
+  registerType: 'autoUpdate', /* a new version is used at the next visit; it never reloads an open page, which would empty the cart */
+  injectRegister: 'script-defer',
+  manifest: {
+    id: '/',
+    name: 'HimalayaTech Hub',
+    short_name: 'HimalayaTech',
+    description: 'Phone and laptop accessories with prices in Nepali rupees.',
+    lang: 'en',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#F8FAFC',
+    theme_color: '#1D4ED8',
+    icons: [
+      { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  },
+  workbox: {
+    globPatterns: ['**/*.{html,js,css,svg,png}'],
+    navigateFallback: '/index.html',
+    navigateFallbackDenylist: [/^\/api\//],
+    runtimeCaching: [{
+      urlPattern: ({ url }) => url.pathname.startsWith('/storage/v1/object/public/product-images/'),
+      handler: 'CacheFirst', /* a changed photo gets a new name */
+      options: { cacheName: 'product-photos', matchOptions: { ignoreVary: true }, fetchOptions: { mode: 'cors', credentials: 'omit' } },
+    }],
+  },
+})
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), paymentApi()],
+  plugins: [react(), tailwindcss(), paymentApi(), pwa],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
 })

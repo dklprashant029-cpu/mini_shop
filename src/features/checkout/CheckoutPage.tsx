@@ -20,7 +20,8 @@ export function CheckoutPage({ onCart }: { onCart: () => void }) {
 
 function Review({ onCart }: { onCart: () => void }) {
   const { lines } = useCart()
-  const { reload } = useProducts()
+  const { reload, savedAt } = useProducts()
+  const offline = savedAt !== null
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const total = lines.reduce((sum, l) => sum + l.product.price_paisa * l.quantity, 0)
@@ -34,7 +35,7 @@ function Review({ onCart }: { onCart: () => void }) {
   }, [])
 
   const pay = async () => {
-    if (busy || short) return
+    if (busy || short || offline) return
     setBusy(true)
     setProblem('')
     try {
@@ -74,9 +75,10 @@ function Review({ onCart }: { onCart: () => void }) {
         <p className="flex flex-wrap items-baseline justify-between gap-x-4 py-4 text-xl"><span>Total</span><PriceTag paisa={total} /></p>
       </Card>
       <p className="text-sm text-muted-foreground">This is a test payment on Khalti’s sandbox. No real money is taken.</p>
+      {offline && <p>You can pay when you’re back online and we’ve checked today’s prices.</p>}
       {problem && <p role="alert" className="text-destructive">{problem}</p>}
       <div className="flex flex-col gap-2 md:flex-row">
-        <Button aria-disabled={busy} disabled={short} onClick={pay}>{busy ? 'Opening Khalti…' : 'Pay with Khalti'}</Button>
+        <Button aria-disabled={busy} disabled={short || offline} onClick={pay}>{busy ? 'Opening Khalti…' : 'Pay with Khalti'}</Button>
         <Button variant="outline" aria-haspopup="dialog" disabled={busy} onClick={onCart}>Change cart</Button>
       </div>
     </div>
