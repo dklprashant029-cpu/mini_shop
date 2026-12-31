@@ -1,11 +1,12 @@
-import { Moon, ShoppingBag, Store, Sun, User } from 'lucide-react'
+import { LayoutDashboard, Moon, ShoppingBag, Store, Sun, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { toast, Toaster } from 'sonner'
 import { NotFoundPage } from '@/NotFoundPage'
+import { UpdateNotice } from '@/components/UpdateNotice'
 import { Button } from '@/components/ui/button'
 import { AdminPage } from '@/features/admin/AdminPage'
-import { RequireAdmin } from '@/features/admin/admin'
+import { RequireAdmin, useIsAdmin } from '@/features/admin/admin'
 import { DashboardPage } from '@/features/admin/DashboardPage'
 import { ProductFormPage } from '@/features/admin/ProductFormPage'
 import { AccountPage } from '@/features/auth/AccountPage'
@@ -33,6 +34,8 @@ function Shell() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const main = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
+  const { count } = useCart()
+  const { data: isAdmin = false } = useIsAdmin()
   const how = useNavigationType()
   const last = useRef(pathname)
 
@@ -67,13 +70,15 @@ function Shell() {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2">
           <Link to="/" className="flex min-h-11 items-center font-heading text-xl font-bold">{shopName}</Link>
           <div className="flex items-center gap-2">
-            <Nav className="hidden lg:flex" onCart={openCart} />
+            <Nav className="hidden lg:flex" isAdmin={isAdmin} onCart={openCart} />
             <Button variant="ghost" size="icon" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={flip}>
               {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
             </Button>
           </div>
         </div>
       </header>
+      {/* Only the catalogue has nothing half-written on it */}
+      <UpdateNotice safe={count === 0 && !cartOpen && pathname === '/'} />
       <OfflineNotice />
       <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-6xl grow px-4 py-6 outline-none lg:py-8">
         <Routes>
@@ -95,7 +100,7 @@ function Shell() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
-      <Nav className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" onCart={openCart} />
+      <Nav className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" isAdmin={isAdmin} onCart={openCart} />
       <CartSheet open={cartOpen} onOpenChange={setCartOpen} />
       <Toaster
         position="top-center"
@@ -107,7 +112,7 @@ function Shell() {
 }
 
 /** One set of links: a bar at the bottom on phones and tablets, in the header on desktop. */
-function Nav({ className, onCart }: { className: string; onCart: () => void }) {
+function Nav({ className, isAdmin, onCart }: { className: string; isAdmin: boolean; onCart: () => void }) {
   const { count } = useCart()
   const { user } = useAuth()
   const { pathname, state } = useLocation()
@@ -121,6 +126,11 @@ function Nav({ className, onCart }: { className: string; onCart: () => void }) {
       <button type="button" className={item} aria-haspopup="dialog" onClick={onCart}>
         <ShoppingBag className="size-5" aria-hidden="true" />Cart ({count})
       </button>
+      {isAdmin && (
+        <NavLink to="/admin/dashboard" className={`${item} aria-[current=page]:font-bold aria-[current=page]:text-primary`}>
+          <LayoutDashboard className="size-5" aria-hidden="true" />Dashboard
+        </NavLink>
+      )}
       <NavLink to={user ? '/account' : '/login'} state={user ? undefined : signingIn ? state : { from: pathname }} className={`${item} aria-[current=page]:font-bold aria-[current=page]:text-primary`}>
         <User className="size-5" aria-hidden="true" />{user ? 'Account' : 'Sign in'}
       </NavLink>

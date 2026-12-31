@@ -43,7 +43,7 @@ function paymentApi(): Plugin {
  * are listed here. products.tsx saves the public catalogue itself.
  */
 const pwa = VitePWA({
-  registerType: 'autoUpdate', /* a new version is used at the next visit; it never reloads an open page, which would empty the cart */
+  registerType: 'autoUpdate', /* UpdateNotice.tsx loads the page again when a new version arrives, or asks first if there is a cart */
   injectRegister: 'script-defer',
   manifest: {
     id: '/',
@@ -62,6 +62,9 @@ const pwa = VitePWA({
     ],
   },
   workbox: {
+    /* Without these a new version waits until every tab of the shop is closed. The plugin doesn't add them for script-defer */
+    skipWaiting: true,
+    clientsClaim: true,
     globPatterns: ['**/*.{html,js,css,svg,png,jpg}'],
     navigateFallback: '/index.html',
     navigateFallbackDenylist: [/^\/api\//],

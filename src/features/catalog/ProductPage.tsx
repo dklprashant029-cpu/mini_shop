@@ -17,6 +17,13 @@ export function ProductPage() {
   return <WhenLoaded>{product ? <Details product={product} /> : <NotFoundPage />}</WhenLoaded>
 }
 
+/** The heading takes the focus too, so keyboard and screen reader users arrive there as well. */
+function showReviews() {
+  const heading = document.getElementById('reviews')
+  heading?.focus({ preventScroll: true })
+  heading?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+
 function Details({ product }: { product: Product }) {
   const { add, lines } = useCart()
   useTitle(product.name)
@@ -37,6 +44,7 @@ function Details({ product }: { product: Product }) {
           <Button className="w-full md:w-auto md:px-8" disabled={full} onClick={() => add(product.id)}>
             {product.stock < 1 ? 'Sold out' : 'Add to cart'}
           </Button>
+          <Button variant="outline" className="w-full md:w-auto md:px-8" onClick={showReviews}>Read or write a review</Button>
           <p role="status" className="text-muted-foreground">
             {inCart > 0 && (full ? `All ${product.stock} we have are in your cart.` : `${inCart} in your cart.`)}
           </p>

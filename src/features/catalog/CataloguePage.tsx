@@ -8,7 +8,7 @@ import { useProducts, WhenLoaded } from './products'
 export function CataloguePage() {
   const { add } = useCart()
   const { products } = useProducts()
-  /* Extra: without it, the cards simply show no stars */
+  /* Extra: without it, the cards simply leave reviews out */
   const { data: ratings } = useLoaded('ratings', fetchRatings)
   useTitle()
   return (
@@ -20,7 +20,7 @@ export function CataloguePage() {
         ) : (
           <ul className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {products.map((p) => (
-              <li key={p.id}><ProductCard product={p} rating={ratings?.[p.id]} onAdd={add} /></li>
+              <li key={p.id}><ProductCard product={p} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>
             ))}
           </ul>
         )}

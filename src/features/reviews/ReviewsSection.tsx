@@ -42,7 +42,7 @@ export function ReviewsSection({ product }: { product: string }) {
   return (
     <section aria-labelledby="reviews" className="mt-8 grid gap-6 border-t pt-6">
       <div className="grid gap-2">
-        <h2 id="reviews" ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">Reviews</h2>
+        <h2 id="reviews" ref={heading} tabIndex={-1} className="scroll-mt-4 text-2xl font-bold outline-none">Reviews</h2>
         {reviews.length > 0 && <RatingLine average={Math.round(average * 10) / 10} total={reviews.length} />}
       </div>
       {savedAt !== null ? <p>Reviews need an internet connection.</p>
