@@ -14,7 +14,7 @@ Signed-in user, products, orders, order_items and Khalti sandbox lookup
 
 ## Rules
 
-TODO - Choose the return page path.
+The return page is /checkout/return and the review page is /checkout.
 Use one Vercel function at /api/payment with start and verify actions.
 
 1. Verify the Supabase session on both actions and use its user ID.

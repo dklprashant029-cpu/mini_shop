@@ -1,0 +1,144 @@
+import { ArrowLeft } from 'lucide-react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { toast } from 'sonner'
+import { NotFoundPage } from '@/NotFoundPage'
+import { Field, LongField } from '@/components/Field'
+import { Button } from '@/components/ui/button'
+import { photoUrl, useProducts } from '@/features/catalog/products'
+import type { Product } from '@/features/catalog/types'
+import { parseNpr } from '@/lib/money'
+import { useLoaded } from '@/lib/use-loaded'
+import { useTitle } from '@/lib/use-title'
+import { fetchOne, SaveError, saveProduct, Waiting } from './admin'
+import { photoTypes, preparePhoto } from './photo'
+
+/** The largest whole number the database column holds. */
+const largest = 2147483647
+
+/** Adds a product at /admin/new, and edits one at /admin/product/:id. */
+export function ProductFormPage() {
+  const { id } = useParams()
+  const { data: product, loading, failed, retry } = useLoaded(id ?? 'new', async () => (id ? fetchOne(id) : null))
+  if (loading || failed) return <Waiting what="the product" failed={failed} retry={retry} />
+  if (id && !product) return <NotFoundPage />
+  return <ProductForm key={id ?? 'new'} product={product ?? null} />
+}
+
+type Problems = { name?: string; price?: string; stock?: string; photo?: string; alt?: string }
+
+function ProductForm({ product }: { product: Product | null }) {
+  const { reload } = useProducts()
+  const navigate = useNavigate()
+  const open = useRef(true)
+  const picked = useRef(0)
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
+  const [preparing, setPreparing] = useState(false)
+  const [problems, setProblems] = useState<Problems>({})
+  const [failure, setFailure] = useState('')
+  const [busy, setBusy] = useState(false)
+  useTitle(product ? `Edit ${product.name}` : 'Add a product')
+
+  useEffect(() => { open.current = true; return () => { open.current = false } }, [])
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url) }, [photo])
+
+  const choose = async (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget
+    const file = input.files?.[0]
+    const turn = ++picked.current /* a newer choice wins, however long this one takes */
+    setPhoto(null)
+    setProblems((p) => ({ ...p, photo: undefined }))
+    setPreparing(!!file)
+    if (!file) return
+    try {
+      const blob = await preparePhoto(file)
+      if (turn === picked.current && open.current) setPhoto({ blob, url: URL.createObjectURL(blob) })
+    } catch (error) {
+      if (turn !== picked.current) return
+      input.value = '' /* so the old photo is clearly still the one in use */
+      setProblems((p) => ({ ...p, photo: (error as Error).message }))
+    }
+    if (turn === picked.current) setPreparing(false)
+  }
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (busy || preparing) return
+    const form = e.currentTarget
+    const data = new FormData(form)
+    const text = (name: string) => String(data.get(name)).trim()
+    const price = parseNpr(text('price'))
+    const stock = /^\d+$/.test(text('stock')) ? Number(text('stock')) : null
+
+    const found: Problems = {}
+    if (!text('name')) found.name = 'Give the product a name.'
+    if (price === null) found.price = 'Write the price in rupees, for example 1299 or 1299.50.'
+    else if (price < 1) found.price = 'The price must be more than zero.'
+    else if (price > largest) found.price = 'That price is too high.'
+    if (stock === null) found.stock = 'Write a whole number, 0 or more.'
+    else if (stock > largest) found.stock = 'That number is too high.'
+    if (!photo && !product) found.photo = problems.photo ?? 'Choose a photo of the product.'
+    if (!text('alt')) found.alt = 'Describe the photo in a few words.'
+    setProblems(found)
+    setFailure('')
+    const first = (['photo', 'alt', 'name', 'price', 'stock'] as const).find((k) => found[k])
+    if (first) {
+      const field = form.elements.namedItem(first)
+      if (field instanceof HTMLElement) field.focus()
+      return
+    }
+
+    setBusy(true)
+    try {
+      await saveProduct(product, {
+        name: text('name'),
+        /* Forms send line breaks as \r\n; the database holds \n */
+        description: text('description').replace(/\r\n/g, '\n'),
+        price_paisa: price!, stock: stock!,
+        image_alt: text('alt'),
+        active: data.has('active'),
+      }, photo?.blob ?? null)
+      reload()
+      toast(`${text('name')} saved`)
+      if (open.current) navigate('/admin')
+    } catch (error) {
+      if (!(error instanceof SaveError)) console.warn(error)
+      setFailure(error instanceof SaveError ? error.message : 'Something went wrong. Please try again.')
+      setBusy(false)
+    }
+  }
+
+  const picture = photo?.url ?? (product && photoUrl(product.image_path))
+  return (
+    <div className="mx-auto max-w-xl">
+      <Link to="/admin" className="inline-flex min-h-11 items-center gap-2 text-primary underline-offset-4 hover:underline">
+        <ArrowLeft className="size-4" aria-hidden="true" />Manage products
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold wrap-anywhere lg:text-4xl">{product ? `Edit ${product.name}` : 'Add a product'}</h1>
+      <form onSubmit={submit} noValidate className="mt-6 grid gap-6">
+        <div className="grid gap-4">
+          {picture && <img src={picture} alt={photo ? 'The photo you chose' : 'The photo in use now'} width={400} height={300} className="aspect-4/3 w-full max-w-xs rounded-lg border object-cover" />}
+          <Field label={product ? 'Change the photo' : 'Photo'} name="photo" type="file" accept={photoTypes.join(',')} className="h-auto py-2" onChange={choose} error={problems.photo}
+            hint="JPG, PNG or WebP. The shop shows the middle of it, a little wider than it is tall." />
+          {preparing && <p role="status">Preparing the photo…</p>}
+        </div>
+        <Field label="What the photo shows" name="alt" defaultValue={product?.image_alt} error={problems.alt} hint="Read aloud to people who can’t see it, for example “White earbuds in an open case”." />
+        <Field label="Name" name="name" autoComplete="off" defaultValue={product?.name} error={problems.name} />
+        <LongField label="Description" name="description" rows={4} defaultValue={product?.description} />
+        <div className="grid items-start gap-6 md:grid-cols-2">
+          <Field label="Price (NPR)" name="price" inputMode="decimal" autoComplete="off" defaultValue={product ? (product.price_paisa / 100).toFixed(2) : undefined} error={problems.price} />
+          <Field label="Number in stock" name="stock" inputMode="numeric" autoComplete="off" defaultValue={product?.stock} error={problems.stock} hint="0 shows as sold out." />
+        </div>
+        <label className="flex min-h-11 items-center gap-3">
+          <input type="checkbox" name="active" defaultChecked={product?.active ?? true} className="size-6 shrink-0 accent-primary" />
+          <span>Show in the shop <span className="block text-sm text-muted-foreground">Untick to hide it. You can bring it back any time.</span></span>
+        </label>
+        {failure && <p role="alert" className="text-destructive">{failure}</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" className="grow md:grow-0 md:px-8" aria-disabled={busy || preparing}>{busy ? 'Saving…' : 'Save'}</Button>
+          <Button asChild variant="outline"><Link to="/admin">Cancel</Link></Button>
+        </div>
+      </form>
+    </div>
+  )
+}

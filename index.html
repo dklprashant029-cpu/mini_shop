@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Mini Shop</title>
+    <meta name="description" content="A small online shop with prices in Nepali rupees." />
+    <link rel="icon" href="/favicon.svg" />
+    <!-- Sets the theme before the first paint, so the page doesn't flash -->
+    <script>
+      try {
+        const saved = localStorage.getItem('shop-theme')
+        if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark')
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>This shop needs JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

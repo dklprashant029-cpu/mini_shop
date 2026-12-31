@@ -1,0 +1,123 @@
+import { Outlet } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { useAuth } from '@/features/auth/auth'
+import type { Product } from '@/features/catalog/types'
+import { supabase } from '@/lib/supabase'
+import { useLoaded } from '@/lib/use-loaded'
+import { useTitle } from '@/lib/use-title'
+
+/*
+ * Everything here only decides what to show. The database and photo storage check the
+ * admin role themselves (supabase/schema.sql), so a customer who skips these pages is still refused.
+ */
+
+const columns = 'id, name, description, price_paisa, stock, image_path, image_alt, active'
+
+function shop() {
+  if (!supabase) throw new Error('Supabase is not set up')
+  return supabase
+}
+
+export function useIsAdmin() {
+  const { user } = useAuth()
+  const id = user?.id ?? ''
+  return useLoaded(id, async () => {
+    if (!id) return false
+    const { data, error } = await shop().from('profiles').select('role').eq('id', id).abortSignal(AbortSignal.timeout(15000)).maybeSingle()
+    if (error) throw error
+    return data?.role === 'admin'
+  })
+}
+
+export function RequireAdmin() {
+  const { loading, failed, data, retry } = useIsAdmin()
+  if (loading || failed) return <Waiting what="your account" failed={failed} retry={retry} />
+  return data ? <Outlet /> : <NotAdmin />
+}
+
+function NotAdmin() {
+  const { user } = useAuth()
+  useTitle('Shop owner only')
+  return (
+    <div className="grid justify-items-start gap-4">
+      <h1 className="text-2xl font-bold lg:text-4xl">This page is for the shop’s owner</h1>
+      <p className="wrap-anywhere">You’re signed in as <strong>{user?.email}</strong>, which can’t change products.</p>
+    </div>
+  )
+}
+
+export function Waiting({ what, failed, retry }: { what: string; failed: boolean; retry: () => void }) {
+  if (!failed) return <p role="status">Loading {what}…</p>
+  return (
+    <div className="grid justify-items-start gap-4">
+      <p role="alert">We couldn’t load {what}. Check your internet connection, then try again.</p>
+      <Button onClick={retry}>Try again</Button>
+    </div>
+  )
+}
+
+/** Every product, hidden ones too. Here image_path stays as it is stored. */
+export async function fetchAll() {
+  const { data, error } = await shop().from('products').select(columns).order('name').abortSignal(AbortSignal.timeout(15000)).returns<Product[]>()
+  if (error) throw error
+  return data
+}
+
+export async function fetchOne(id: string) {
+  const { data, error } = await shop().from('products').select(columns).eq('id', id).abortSignal(AbortSignal.timeout(15000)).maybeSingle<Product>()
+  if (error?.code === '22P02') return null /* the address doesn't hold a real ID */
+  if (error) throw error
+  return data
+}
+
+export type Details = Omit<Product, 'id' | 'image_path'>
+
+/** Its message is written for the shop's owner. */
+export class SaveError extends Error {}
+
+/** Adds a product, or saves only what changed, so an old form can't undo a newer stock number. */
+export async function saveProduct(was: Product | null, details: Details, photo: Blob | null) {
+  const change: Partial<Product> = was
+    ? Object.fromEntries(Object.entries(details).filter(([k, v]) => v !== was[k as keyof Details]))
+    : { ...details }
+  const photos = shop().storage.from('product-images')
+  if (photo) {
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
+    const { error } = await photos.upload(path, photo, { contentType: 'image/jpeg', cacheControl: '31536000' })
+    if (error) {
+      console.warn('Photo was not uploaded:', error)
+      throw new SaveError('The photo couldn’t be uploaded, so nothing was saved. Check your connection and that you’re still signed in, then try again.')
+    }
+    change.image_path = path
+  }
+  if (Object.keys(change).length === 0) return
+
+  const table = shop().from('products')
+  const { error } = await (was ? table.update(change).eq('id', was.id) : table.insert(change)).select('id').abortSignal(AbortSignal.timeout(15000)).single()
+  if (error) {
+    console.warn('Product was not saved:', error)
+    /* Without a code there was no answer, so it may have been saved: keep the photo */
+    if (!error.code) throw new SaveError('We lost the connection while saving. Look at the product list to see whether it was saved before you try again.')
+    if (change.image_path) await photos.remove([change.image_path])
+    /* PGRST116: no row was changed. 42501: the database refused */
+    if (error.code === 'PGRST116' || error.code === '42501') throw new SaveError('This account isn’t allowed to change that product, so nothing was saved.')
+    throw new SaveError('The product couldn’t be saved. Please try again.')
+  }
+  /* The old photo isn't used any more. If this fails it only takes up a little space */
+  if (was && change.image_path && !was.image_path.startsWith('/')) await photos.remove([was.image_path])
+}
+
+/** Removes a product for good. The database refuses if it is in an order. */
+export async function deleteProduct({ id, image_path }: Product) {
+  const { error } = await shop().from('products').delete().eq('id', id).select('id').abortSignal(AbortSignal.timeout(15000)).single()
+  if (error) {
+    console.warn('Product was not deleted:', error)
+    if (!error.code) throw new SaveError('We lost the connection while deleting. Refresh the page to see whether it’s gone.')
+    if (error.code === '23503') throw new SaveError('This product is in a customer’s order, so it can’t be deleted. Hide it from the shop instead.')
+    if (error.code === '42501') throw new SaveError('This account isn’t allowed to delete products.')
+    if (error.code === 'PGRST116') throw new SaveError('Nothing was deleted. It may already be gone: refresh the page to check.')
+    throw new SaveError('The product couldn’t be deleted. Please try again.')
+  }
+  /* If this fails, the leftover photo only takes up a little space */
+  if (!image_path.startsWith('/')) await shop().storage.from('product-images').remove([image_path])
+}

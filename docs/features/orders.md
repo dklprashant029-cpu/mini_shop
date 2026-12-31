@@ -18,7 +18,7 @@ Show newest orders first.
 Use OrderStatusBadge for pending, paid and failed.
 Display saved item names and prices even if the catalogue changes.
 Use Supabase policies to protect both tables.
-TODO - Write a message for customers with no orders.
+Message for customers with no orders - "You haven't ordered anything yet. When you do, your receipts will be here."
 
 ## Acceptance checklist
 

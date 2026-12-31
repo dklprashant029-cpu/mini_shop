@@ -1,6 +1,23 @@
 # How the shop fits together
 
-TODO - List your pages and any extra product fields here.
+## Pages
+
+| Page | Address | Who can open it |
+| --- | --- | --- |
+| Catalogue | / | Everyone |
+| Product details | /product/:id | Everyone |
+| Sign in and sign up | /login and /signup | Everyone |
+| Account | /account | Signed-in users |
+| Order review | /checkout | Signed-in users |
+| Payment return | /checkout/return | Signed-in users, their own orders only |
+| My orders | /orders | Signed-in users, their own orders only |
+| Order or receipt | /orders/:id | The customer who made it |
+| Admin product list | /admin | Admins |
+| Add or edit a product | /admin/new and /admin/product/:id | Admins |
+
+The cart is a side panel that opens from every page.
+
+Extra product field - image_alt, the words that describe the picture.
 
 ## Planned folders
 
@@ -31,14 +48,17 @@ Keep each feature's screens, components and data helpers together.
 
 ## Supabase tables
 
+The setup file is [supabase/schema.sql](../supabase/schema.sql).
+Run it once in the Supabase SQL Editor, then [002-delete-products.sql](../supabase/002-delete-products.sql) and [003-checkout.sql](../supabase/003-checkout.sql).
+
 Use UUIDs for IDs and timestamps for created_at.
 Store money as whole paisa (100 paisa = NPR 1).
 
 | Table | Columns |
 | --- | --- |
-| products | id, name, description, price_paisa, stock, image_path, active |
+| products | id, name, description, price_paisa, stock, image_path, image_alt, active |
 | profiles | id (Auth user ID), role (customer or admin) |
-| orders | id, user_id, total_paisa, status, pidx (unique), transaction_id (unique), created_at |
+| orders | id, user_id, total_paisa, status, pidx (unique), transaction_id (unique), needs_review, created_at |
 | order_items | id, order_id, product_id, product_name, unit_price_paisa, quantity |
 
 Link orders.user_id to profiles.id.
@@ -51,7 +71,7 @@ Enable Row Level Security (RLS) on every table.
 These rules decide which rows a user can read or change.
 
 - Everyone can read active products.
-- Only admins can edit products and upload to the product-images bucket.
+- Only admins can add, edit or delete products and upload to the product-images bucket.
 - Allow public reads of shop photos only.
 - Create customer profiles automatically on signup with a database trigger.
 - Users can read their own profile but cannot change roles.
@@ -75,5 +95,5 @@ See [Checkout](features/checkout.md) for the payment sequence.
 5. Run `npm run dev` and open the local address printed in the terminal.
 6. At milestone 4, copy .env.example to .env.local and add the public Supabase values.
 7. Restart after changing variables.
-8. At milestone 7, use `vercel dev` with the Vercel CLI to run both the app and API.
+8. At milestone 7, `npm run dev` also runs api/payment.ts (see vite.config.ts), so `vercel dev` is not needed.
 9. Follow [Deployment](DEPLOY.md) for a public test URL and your domain.

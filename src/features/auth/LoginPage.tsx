@@ -1,0 +1,55 @@
+import { useState, type FormEvent } from 'react'
+import { Link, Navigate, useLocation } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { supabase } from '@/lib/supabase'
+import { useTitle } from '@/lib/use-title'
+import { badLink, explain, useAuth } from './auth'
+import { Field } from '@/components/Field'
+import { ResendEmail } from './components/ResendEmail'
+
+export function LoginPage() {
+  const { user, loading } = useAuth()
+  const { state } = useLocation()
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
+  const [unconfirmed, setUnconfirmed] = useState('')
+  useTitle('Sign in')
+
+  /* Also what happens after signing in: back to the page they came from */
+  if (user) return <Navigate to={state?.from ?? '/account'} replace />
+  if (loading) return <p role="status">Checking your account…</p>
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (busy) return
+    const form = new FormData(e.currentTarget)
+    const email = String(form.get('email')).trim()
+    setBusy(true)
+    setProblem('')
+    setUnconfirmed('')
+    const error = supabase ? (await supabase.auth.signInWithPassword({ email, password: String(form.get('password')) })).error : {}
+    if (error) {
+      setProblem(explain(error))
+      if ('code' in error && error.code === 'email_not_confirmed') setUnconfirmed(email)
+    }
+    setBusy(false)
+  }
+
+  return (
+    <div className="mx-auto grid max-w-md gap-6">
+      <div className="grid gap-2">
+        <h1 className="text-2xl font-bold lg:text-4xl">Welcome back</h1>
+        <p>Sign in to your account. Anything in your cart stays there.</p>
+      </div>
+      {badLink && <p role="alert">That confirmation link has expired or was already used. Try signing in; if you still need to confirm your email, we can send a new link.</p>}
+      <form onSubmit={submit} className="grid gap-4">
+        <Field label="Email" name="email" type="email" autoComplete="email" required />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" required />
+        {problem && <p role="alert" className="text-destructive">{problem}</p>}
+        <Button type="submit" aria-disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
+      </form>
+      {unconfirmed && <ResendEmail email={unconfirmed} />}
+      <p>New here? <Link to="/signup" state={state} className="inline-flex min-h-11 items-center px-1 text-primary underline underline-offset-4">Create an account</Link></p>
+    </div>
+  )
+}

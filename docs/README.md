@@ -1,7 +1,7 @@
 # Read this first
 
-This is a planning kit with empty folders.
-There is no app to run yet.
+The catalogue, cart, database, login, admin and My orders pages are built with sample products. Checkout is built but waits for a Khalti sandbox key and [003-checkout.sql](../supabase/003-checkout.sql).
+Run `npm install` once, fill in `.env.local` (see [Architecture](ARCHITECTURE.md)), then `npm run dev`.
 
 1. Students start with [today's checklist](../STUDENT_SETUP.md).
 2. All coding tools follow [the project rules](../AGENTS.md).

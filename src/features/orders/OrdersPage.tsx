@@ -1,0 +1,54 @@
+import { Link } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Waiting } from '@/features/admin/admin'
+import { useAuth } from '@/features/auth/auth'
+import { PriceTag } from '@/features/catalog/components/PriceTag'
+import { useLoaded } from '@/lib/use-loaded'
+import { useTitle } from '@/lib/use-title'
+import { OrderStatusBadge } from './components/OrderStatusBadge'
+import { fetchOrders, orderDate, orderNumber, type Order } from './orders'
+
+export function OrdersPage() {
+  const { user } = useAuth()
+  const { data, failed, retry } = useLoaded(user?.id ?? '', fetchOrders)
+  useTitle('My orders')
+  return (
+    <>
+      <h1 className="text-2xl font-bold lg:text-4xl">My orders</h1>
+      <div className="mt-6">
+        {!data ? <Waiting what="your orders" failed={failed} retry={retry} />
+          : data.length === 0 ? (
+            <div className="grid justify-items-start gap-4">
+              <p>You haven’t ordered anything yet. When you do, your receipts will be here.</p>
+              <Button asChild><Link to="/">See all products</Link></Button>
+            </div>
+          ) : (
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {data.map((order) => <li key={order.id}><OrderCard order={order} /></li>)}
+            </ul>
+          )}
+      </div>
+    </>
+  )
+}
+
+function OrderCard({ order }: { order: Order }) {
+  const number = orderNumber(order)
+  return (
+    <Card className="h-full gap-2 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-bold">Order {number}</h2>
+        <OrderStatusBadge status={order.status} />
+      </div>
+      <p className="text-sm text-muted-foreground"><time dateTime={order.created_at}>{orderDate(order)}</time></p>
+      <p className="wrap-anywhere">{order.order_items.map((i) => `${i.quantity} × ${i.product_name}`).join(', ')}</p>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+        <PriceTag paisa={order.total_paisa} />
+        <Button asChild variant="outline">
+          <Link to={`/orders/${order.id}`} aria-label={`View order ${number}`}>View order</Link>
+        </Button>
+      </div>
+    </Card>
+  )
+}

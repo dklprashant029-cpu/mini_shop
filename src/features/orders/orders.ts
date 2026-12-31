@@ -1,0 +1,51 @@
+import { supabase } from '@/lib/supabase'
+
+/*
+ * Read only: the browser can't write orders. The database gives each customer
+ * only their own orders and items (supabase/schema.sql), whatever this asks for.
+ */
+
+export type OrderStatus = 'pending' | 'paid' | 'failed'
+
+/** The name and price are the ones saved at the time of purchase, not today's. */
+export type OrderItem = { id: string; product_name: string; unit_price_paisa: number; quantity: number }
+
+export type Order = {
+  id: string
+  total_paisa: number
+  status: OrderStatus
+  transaction_id: string | null
+  created_at: string
+  order_items: OrderItem[]
+}
+
+function orders() {
+  if (!supabase) throw new Error('Supabase is not set up')
+  return supabase
+    .from('orders')
+    .select('id, total_paisa, status, transaction_id, created_at, order_items(id, product_name, unit_price_paisa, quantity)')
+    .order('product_name', { referencedTable: 'order_items' })
+    .abortSignal(AbortSignal.timeout(15000))
+}
+
+/** The signed-in customer's orders, newest first. */
+export async function fetchOrders() {
+  const { data, error } = await orders().order('created_at', { ascending: false }).returns<Order[]>()
+  if (error) throw error
+  return data
+}
+
+/** Null if there is no such order, or it belongs to someone else: the page can't tell which. */
+export async function fetchOrder(id: string) {
+  const { data, error } = await orders().eq('id', id).maybeSingle<Order>()
+  if (error?.code === '22P02') return null /* the address doesn't hold a real ID */
+  if (error) throw error
+  return data
+}
+
+/** A short number to read out; the full ID stays in the address. */
+export const orderNumber = ({ id }: Order) => id.slice(0, 8).toUpperCase()
+
+/** The date and time in Nepal, wherever the phone is. */
+export const orderDate = ({ created_at }: Order) =>
+  new Date(created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kathmandu' })

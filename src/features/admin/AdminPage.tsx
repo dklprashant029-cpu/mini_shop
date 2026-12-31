@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { PriceTag } from '@/features/catalog/components/PriceTag'
+import { photoUrl, useProducts } from '@/features/catalog/products'
+import type { Product } from '@/features/catalog/types'
+import { useLoaded } from '@/lib/use-loaded'
+import { useTitle } from '@/lib/use-title'
+import { fetchAll, Waiting } from './admin'
+import { DeleteProduct } from './components/DeleteProduct'
+
+export function AdminPage() {
+  const { data, failed, retry } = useLoaded('all', fetchAll)
+  const { reload } = useProducts()
+  const heading = useRef<HTMLHeadingElement>(null)
+  const [gone, setGone] = useState<string[]>([])
+  const products = data?.filter((p) => !gone.includes(p.id))
+  useTitle('Manage products')
+
+  /* The deleted product's button has gone, so keyboard users continue from the top. The dialog holds focus until it closes */
+  useEffect(() => { if (gone.length) heading.current?.focus() }, [gone])
+
+  const deleted = ({ id, name }: Product) => {
+    setGone((ids) => [...ids, id])
+    reload()
+    toast(`${name} deleted`)
+  }
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 ref={heading} tabIndex={-1} className="outline-none text-2xl font-bold lg:text-4xl">Manage products</h1>
+        <Button asChild><Link to="/admin/new">Add a product</Link></Button>
+      </div>
+      <div className="mt-6">
+        {!products ? <Waiting what="the products" failed={failed} retry={retry} />
+          : products.length === 0 ? <p>There are no products yet. Use “Add a product” to make your first one.</p>
+          : (
+            <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {products.map((p) => (
+                <li key={p.id}>
+                  <Card className="h-full flex-row items-start gap-4 p-4">
+                    <img src={photoUrl(p.image_path)} alt="" width={80} height={60} className="aspect-4/3 w-16 shrink-0 md:w-20 rounded-md border object-cover" />
+                    <div className="grid min-w-0 grow gap-1">
+                      <h2 className="font-bold wrap-anywhere">{p.name}</h2>
+                      <PriceTag paisa={p.price_paisa} />
+                      <p className={p.stock < 1 ? 'text-destructive' : undefined}>{p.stock < 1 ? 'Sold out' : `${p.stock} in stock`}</p>
+                      {!p.active && <Badge variant="secondary">Hidden from the shop</Badge>}
+                    </div>
+                    <div className="grid shrink-0 justify-items-end gap-2">
+                      <Button asChild variant="outline"><Link to={`/admin/product/${p.id}`} aria-label={`Edit ${p.name}`}>Edit</Link></Button>
+                      <DeleteProduct product={p} onDeleted={() => deleted(p)} />
+                    </div>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
+      </div>
+    </>
+  )
+}

@@ -1,0 +1,54 @@
+import { useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { Waiting } from '@/features/admin/admin'
+import { useAuth } from '@/features/auth/auth'
+import { useProducts } from '@/features/catalog/products'
+import type { OrderStatus } from '@/features/orders/orders'
+import { useLoaded } from '@/lib/use-loaded'
+import { useTitle } from '@/lib/use-title'
+import { verifyPayment } from './payment'
+
+const words: Record<OrderStatus, { title: string; text: string }> = {
+  paid: { title: 'Payment received', text: 'Thank you. Khalti has confirmed your payment and your order is placed.' },
+  pending: { title: 'Payment not confirmed yet', text: 'Khalti hasn’t confirmed a payment for this order. If you’ve just paid, wait a minute and check again. Please don’t pay twice.' },
+  failed: { title: 'Payment didn’t go through', text: 'The payment was cancelled or ran out of time, so nothing was ordered. To try again, add the products to your cart and check out.' },
+}
+
+/**
+ * Where Khalti sends the buyer. The address also carries a status, which anyone could type,
+ * so it is ignored: only the order's ID is used, and the server asks Khalti itself.
+ */
+export function ReturnPage() {
+  const [query] = useSearchParams()
+  const { user } = useAuth()
+  const { reload } = useProducts()
+  const id = query.get('purchase_order_id') ?? ''
+  const { loading, failed, data: status, retry } = useLoaded(`${user?.id} ${id}`, () => verifyPayment(id))
+  const says = status ? words[status] : { title: 'We can’t find that order', text: 'The link may be wrong, or the order was made with a different account.' }
+  useTitle(loading || failed ? 'Checking your payment' : says.title)
+
+  /* The stock has just gone down */
+  useEffect(() => { if (status === 'paid') reload() }, [status])
+
+  if (loading || failed) {
+    return (
+      <div className="grid gap-4">
+        <h1 className="text-2xl font-bold lg:text-4xl">Checking your payment</h1>
+        <Waiting what="the result from Khalti" failed={failed} retry={retry} />
+      </div>
+    )
+  }
+  return (
+    <div className="grid justify-items-start gap-4">
+      <h1 className="text-2xl font-bold lg:text-4xl">{says.title}</h1>
+      <p role="status" className="max-w-prose">{says.text}</p>
+      <div className="flex flex-wrap gap-2">
+        {status === 'pending' && <Button onClick={retry}>Check again</Button>}
+        {status === 'paid' && <Button asChild><Link to={`/orders/${id}`}>See your receipt</Link></Button>}
+        {status === 'failed' && <Button asChild><Link to="/">See all products</Link></Button>}
+        {status !== 'paid' && <Button asChild variant="outline"><Link to="/orders">My orders</Link></Button>}
+      </div>
+    </div>
+  )
+}

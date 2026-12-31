@@ -1,0 +1,39 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { useIsAdmin } from '@/features/admin/admin'
+import { useCart } from '@/features/cart/cart'
+import { supabase } from '@/lib/supabase'
+import { useTitle } from '@/lib/use-title'
+import { explain, useAuth } from './auth'
+
+export function AccountPage() {
+  const { user } = useAuth()
+  const { clear } = useCart()
+  const { data: isAdmin } = useIsAdmin()
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
+  useTitle('Your account')
+
+  const signOut = async () => {
+    if (busy || !supabase) return
+    setBusy(true)
+    setProblem('')
+    /* Only this browser; other devices stay signed in */
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
+    if (error) { setProblem(explain(error)); setBusy(false) }
+    else clear() /* someone else may use this browser next */
+  }
+
+  return (
+    <div className="mx-auto grid max-w-md justify-items-start gap-4">
+      <h1 className="text-2xl font-bold lg:text-4xl">Your account</h1>
+      <p className="wrap-anywhere">You’re signed in as <strong>{user?.email}</strong>.</p>
+      <Button asChild><Link to="/orders">My orders</Link></Button>
+      {isAdmin && <Button asChild variant="outline"><Link to="/admin">Manage products</Link></Button>}
+      <Button variant="outline" aria-disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</Button>
+      <p className="text-sm text-muted-foreground">Signing out also empties the cart on this device.</p>
+      {problem && <p role="alert" className="text-destructive">{problem}</p>}
+    </div>
+  )
+}

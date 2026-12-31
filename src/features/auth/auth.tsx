@@ -1,0 +1,62 @@
+import { createContext, use, useEffect, useState, type ReactNode } from 'react'
+import { Navigate, useLocation } from 'react-router'
+import { supabase } from '@/lib/supabase'
+
+export type User = { id: string; email: string }
+
+type Auth = { user: User | null; loading: boolean }
+
+/* A confirmation link that no longer works comes back with its reason after the #. Supabase clears it, so read it first */
+export const badLink = new URLSearchParams(location.hash.slice(1)).has('error_code')
+
+const AuthContext = createContext<Auth | null>(null)
+
+export function useAuth() {
+  const auth = use(AuthContext)
+  if (!auth) throw new Error('useAuth must be used inside AuthProvider')
+  return auth
+}
+
+/** Supabase keeps the session and refreshes it; this only follows who is signed in. */
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [auth, setAuth] = useState<Auth>({ user: null, loading: !!supabase })
+  useEffect(() => {
+    if (!supabase) return
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session && { id: session.user.id, email: session.user.email ?? '' }
+      /* It also fires when the tab is looked at again: keep the same user, so nothing repaints */
+      setAuth((was) => (!was.loading && was.user?.id === user?.id && was.user?.email === user?.email ? was : { user, loading: false }))
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+  return <AuthContext value={auth}>{children}</AuthContext>
+}
+
+/**
+ * Wraps a private page. This only decides what to show: what a customer
+ * can really read is enforced by the database's rules.
+ */
+export function RequireLogin({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth()
+  const { pathname, search } = useLocation()
+  if (loading) return <p role="status">Checking your account…</p>
+  return user ? children : <Navigate to="/login" replace state={{ from: pathname + search }} />
+}
+
+/** Turns an error into something a customer can act on, without saying whether an account exists. */
+export function explain(error: { code?: string; name?: string }): string {
+  switch (error.code) {
+    case 'invalid_credentials': return 'That email and password don’t match. Check both and try again.'
+    case 'email_not_confirmed': return 'Please confirm your email first, using the link we sent you.'
+    case 'weak_password': return 'That password is too easy to guess. Try a longer one.'
+    case 'email_address_invalid': return 'That email address doesn’t look right. Check it and try again.'
+    case 'email_address_not_authorized': return 'This shop can’t send emails to that address yet, so it can’t open an account for it.'
+    case 'over_email_send_rate_limit': return 'We’ve sent too many emails just now. Please try again in an hour.'
+    case 'over_request_rate_limit': return 'Too many tries. Wait a few minutes, then try again.'
+  }
+  if (error.name === 'AuthRetryableFetchError') return 'We couldn’t reach the shop. Check your internet connection, then try again.'
+  return 'Something went wrong. Please try again.'
+}
+
+/** Where confirmation links bring people back to. Must be allowed in Supabase: Authentication, URL Configuration. */
+export const confirmUrl = () => `${location.origin}/account`

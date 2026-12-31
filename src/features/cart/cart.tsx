@@ -1,0 +1,55 @@
+import { createContext, use, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { useProducts } from '@/features/catalog/products'
+import type { Product } from '@/features/catalog/types'
+
+export type CartLine = { product: Product; quantity: number }
+
+type Cart = {
+  lines: CartLine[]
+  count: number
+  add: (id: string) => void
+  setQuantity: (id: string, next: number) => void
+  remove: (id: string) => void
+  clear: () => void
+}
+
+const CartContext = createContext<Cart | null>(null)
+
+export function useCart() {
+  const cart = use(CartContext)
+  if (!cart) throw new Error('useCart must be used inside CartProvider')
+  return cart
+}
+
+/** Holds only product IDs and quantities; names, prices and stock always come from the catalogue. */
+export function CartProvider({ children }: { children: ReactNode }) {
+  const { products } = useProducts()
+  const [quantities, setQuantities] = useState<Record<string, number>>({})
+  const lines = Object.entries(quantities).flatMap(([id, quantity]) => {
+    const product = products.find((p) => p.id === id)
+    return product ? [{ product, quantity }] : []
+  })
+
+  const setQuantity = (id: string, next: number) => {
+    const product = products.find((p) => p.id === id)
+    if (!product || product.stock < 1 || !Number.isInteger(next)) return
+    setQuantities((q) => ({ ...q, [id]: Math.min(Math.max(next, 1), product.stock) }))
+  }
+  const add = (id: string) => {
+    const product = products.find((p) => p.id === id)
+    if (!product || product.stock < 1) return
+    const had = quantities[id] ?? 0
+    if (had >= product.stock) {
+      toast(`All ${product.stock} we have are already in your cart`, { id })
+      return
+    }
+    setQuantity(id, had + 1)
+    toast(`${product.name} added to cart`, { id })
+  }
+  const remove = (id: string) => setQuantities(({ [id]: _, ...rest }) => rest)
+  const clear = () => setQuantities({})
+
+  const count = lines.reduce((n, l) => n + l.quantity, 0)
+  return <CartContext value={{ lines, count, add, setQuantity, remove, clear }}>{children}</CartContext>
+}

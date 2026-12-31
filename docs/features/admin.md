@@ -19,7 +19,8 @@ Assign your admin account in Supabase.
 Check the role in database and Storage policies even when the page is hidden.
 Validate image type and size before storing it.
 Convert NPR to whole paisa and reject negative stock.
-Hide old products by setting active to false.
+Hide old products by setting active to false, or delete them after a confirmation.
+The database refuses to delete a product that is in an order.
 
 ## Acceptance checklist
 

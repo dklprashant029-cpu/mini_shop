@@ -5,8 +5,8 @@ Choose three products, show prices in Nepali rupees (NPR) and take a test order 
 
 **Start with the [student checklist](STUDENT_SETUP.md).**
 This template contains planning guides, checklists and folders for your code.
-There is no runnable app yet.
-Plan your shop first and set up Vite in milestone 1.
+The catalogue, cart, database, login, admin, My orders and checkout pages (milestones 1, 3, 4, 5, 6 and 7) are built with sample products; see [Run it](#run-it).
+The shop name is in `src/features/catalog/shop-data.ts` and the products are in Supabase.
 
 You will use React, Vite and TypeScript to build the shop.
 Tailwind CSS and shadcn/ui provide styles and reusable controls.
