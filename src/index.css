@@ -24,7 +24,7 @@
   --warning: #92400E;
   --destructive: #991B1B;
   --shade: rgb(16 24 39 / 0.10);
-  --radius: 12px;
+  --radius: 8px;
   /* The dark panels are the same in both themes, with white words on them */
   --navy: #101827;
   --on-navy: #FFFFFF;
@@ -75,17 +75,17 @@
   --color-accent-foreground: var(--foreground);
   --color-input: var(--input);
   --radius-lg: var(--radius);
-  --radius-md: 8px;
-  --shadow-card: 0 1px 2px var(--shade), 0 10px 24px -16px var(--shade);
+  --radius-md: 6px;
+  --shadow-card: none;
   --shadow-lift: 0 1px 2px var(--shade), 0 20px 32px -14px var(--shade);
-  --shadow-button: 0 1px 2px var(--shade);
+  --shadow-button: none;
   --font-sans: 'Manrope', system-ui, sans-serif;
 }
 
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background font-sans text-foreground; }
-  h1, h2 { @apply font-extrabold tracking-tight; }
+  h1, h2 { @apply font-extrabold tracking-[-0.035em] text-balance; }
   button:not(:disabled) { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 }

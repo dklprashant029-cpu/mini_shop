@@ -47,8 +47,8 @@ Labels such as "In stock" are the text colour on a 10% tint of it, for example `
 - Start body text at 16px and page titles at 24px, 36px on desktop.
 - Use 4px for tiny gaps and multiples of 8px for larger spaces.
 - Use gap-1, gap-2, gap-4, gap-6 and gap-8 for 4, 8, 16, 24 and 32px.
-- --radius is 12px for rounded-lg cards; rounded-md controls and photos are 8px.
-- Use shadow-card on cards, shadow-lift on floating panels and shadow-button on the main button.
+- --radius is 8px for rounded-lg cards; rounded-md controls and photos are 6px.
+- Cards and buttons are flat (shadow-card and shadow-button are none); shadow-lift is for floating panels and cards under the mouse. A thin line above each part of a page separates them.
 
 ## Do
 

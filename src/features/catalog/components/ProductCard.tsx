@@ -21,7 +21,7 @@ export function ProductCard({ product, rating, row, onAdd }: { product: Product;
   const [ready, setReady] = useState(false)
   const second = product.more_photos[0]
   return (
-    <Card onPointerEnter={(e) => { if (second && e.pointerType === 'mouse') setNear(true) }} className={cn('group relative h-full gap-0 overflow-hidden p-0 transition-shadow duration-200 hover:shadow-lift has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand', row && 'flex-row items-stretch')}>
+    <Card onPointerEnter={(e) => { if (second && e.pointerType === 'mouse') setNear(true) }} className={cn('group relative h-full gap-0 overflow-hidden p-0 transition-[box-shadow,border-color] duration-200 hover:border-input hover:shadow-lift has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand', row && 'flex-row items-stretch')}>
       <div className={cn('relative shrink-0 overflow-hidden bg-muted', row && 'w-28 md:w-52')}>
         <img src={product.image_path} srcSet={smaller(product.image_path)} sizes={cardSizes} alt={product.image_alt} width={400} height={300} loading="lazy" className={cn('aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105', row && 'aspect-auto h-full max-h-52')} />
         {near && <img src={second} alt="" onLoad={() => setReady(true)} className={cn('absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300', ready && 'group-hover:opacity-100')} />}

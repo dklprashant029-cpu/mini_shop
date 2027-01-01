@@ -25,7 +25,7 @@ function keep(key: string, ids: string[]) {
   try { localStorage.setItem(key, JSON.stringify(ids)) } catch { /* storage can be full or unavailable */ }
 }
 
-type Saved = { saved: string[]; seen: string[]; toggle: (id: string, name: string) => void; look: (id: string) => void; compared: string[]; compare: (id: string, name: string) => void; searches: string[]; searched: (words: string) => void; clearSearches: () => void; forget: () => void }
+type Saved = { saved: string[]; seen: string[]; toggle: (id: string, name: string) => void; look: (id: string) => void; compared: string[]; compare: (id: string, name: string) => void; searches: string[]; searched: (words: string) => void; clearSearches: () => void; clearSeen: () => void; forget: () => void }
 
 const SavedContext = createContext<Saved | null>(null)
 
@@ -75,6 +75,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
     return next
   })
   const clearSearches = () => { setSearches([]); keep(KEYS.searches, []) }
+  const clearSeen = () => { setSeen([]); keep(KEYS.seen, []) }
   const forget = () => {
     setSaved([])
     setSeen([])
@@ -83,5 +84,5 @@ export function SavedProvider({ children }: { children: ReactNode }) {
     try { for (const key of Object.values(KEYS)) localStorage.removeItem(key) } catch { /* storage can be unavailable */ }
   }
 
-  return <SavedContext value={{ saved, seen, toggle, look, compared, compare, searches, searched, clearSearches, forget }}>{children}</SavedContext>
+  return <SavedContext value={{ saved, seen, toggle, look, compared, compare, searches, searched, clearSearches, clearSeen, forget }}>{children}</SavedContext>
 }

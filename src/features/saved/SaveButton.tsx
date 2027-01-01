@@ -10,7 +10,7 @@ export function SaveButton({ product, words, className }: { product: Product; wo
   const on = saved.includes(product.id)
   return (
     <Button variant="outline" size={words ? 'default' : 'icon'} aria-pressed={on} aria-label={`Save for later: ${product.name}`} className={cn(on && 'text-brand', className)} onClick={() => toggle(product.id, product.name)}>
-      <Heart className={on ? 'fill-current' : ''} aria-hidden="true" />{words && (on ? 'Saved' : 'Save')}
+      <Heart key={String(on)} className={on ? 'animate-in fill-current duration-300 zoom-in-50' : ''} aria-hidden="true" />{words && (on ? 'Saved' : 'Save')}
     </Button>
   )
 }

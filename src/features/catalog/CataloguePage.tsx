@@ -15,7 +15,7 @@ import { ShopBy } from './components/ShopBy'
 import { isDeal, percentOff } from './details'
 import { shopUrl } from './filters'
 import { usePopular } from './popular'
-import { pick, useProducts, WhenLoaded } from './products'
+import { pick, picked, useProducts, WhenLoaded } from './products'
 
 /** The home page. Every part shows real products, prices and reviews, and disappears when there is nothing to show. */
 export function CataloguePage() {
@@ -35,6 +35,7 @@ function Parts() {
   const { seen } = useSaved()
   /* Extra: without it, the cards simply leave reviews out */
   const { data: ratings } = useLoaded('ratings', fetchRatings)
+  const before = pick(products, seen)
   const newest = [...products].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 8)
   const best = products.filter((p) => p.stock > 0 && (ratings?.[p.id]?.average ?? 0) >= 4).sort((a, b) => ratings![b.id].average - ratings![a.id].average || ratings![b.id].total - ratings![a.id].total)
   const deals = products.filter((p) => isDeal(p) && p.stock > 0).sort((a, b) => percentOff(b) - percentOff(a))
@@ -70,7 +71,8 @@ function Parts() {
         </Section>
       )}
       <Said />
-      <ProductRow title="Recently viewed" products={pick(products, seen)} ratings={ratings} />
+      <ProductRow title="Recently viewed" products={before} ratings={ratings} />
+      <ProductRow title="Because of what you looked at" products={picked(products, before)} ratings={ratings} />
     </>
   )
 }

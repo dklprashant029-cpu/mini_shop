@@ -12,7 +12,8 @@ import { useSaved } from './saved'
 /** Today's price and stock of everything saved. Products no longer sold are left out. */
 export function SavedPage() {
   const { products } = useProducts()
-  const { saved, seen } = useSaved()
+  const { saved, seen, clearSeen } = useSaved()
+  const before = pick(products, seen)
   const { add } = useCart()
   const { data: ratings } = useLoaded('ratings', fetchRatings)
   const list = pick(products, saved)
@@ -34,7 +35,8 @@ export function SavedPage() {
             </ul>
           </>
         )}
-        <ProductRow title="Recently viewed" products={pick(products, seen).filter((p) => !saved.includes(p.id))} ratings={ratings} />
+        <ProductRow title="Recently viewed" products={before} ratings={ratings} most={12} />
+        {before.length > 0 && <Button variant="outline" className="mt-4" onClick={() => { clearSeen(); document.getElementById('main')?.focus({ preventScroll: true }) }}>Clear recently viewed</Button>}
       </WhenLoaded>
     </>
   )

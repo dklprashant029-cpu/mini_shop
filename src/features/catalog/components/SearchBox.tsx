@@ -1,8 +1,9 @@
-import { History, Search } from 'lucide-react'
+import { History, Search, Tag } from 'lucide-react'
 import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useSaved } from '@/features/saved/saved'
-import { matches, shopUrl, wordsOf } from '../filters'
+import { thumb } from '../details'
+import { search, shopUrl, wordsOf } from '../filters'
 import { useProducts } from '../products'
 import { categories } from '../shop-data'
 import { PriceTag } from './PriceTag'
@@ -24,18 +25,21 @@ export function SearchBox({ className = '' }: { className?: string }) {
   if (was !== searched) { setWas(searched); setText(searched) }
 
   const words = wordsOf(text)
-  const found = words.length === 0 ? [] : products.map((p) => ({ p, score: matches(p, words) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score)
+  const { near, found: all } = search(products, text)
+  const found = words.length === 0 ? [] : [...all].sort((a, b) => b.score - a.score)
+  const brands = words.length === 0 ? [] : [...new Set(products.map((p) => p.brand))].filter((b) => b && words.every((w) => wordsOf(b).some((x) => x.startsWith(w)))).slice(0, 3)
   const kinds = words.length === 0 ? [] : categories.filter((c) => products.some((p) => p.category === c.id) && words.every((w) => c.label.toLowerCase().includes(w)))
   /* Before anything is typed: the last searches on this device */
   const past = words.length === 0 && text.trim() === '' ? searches : []
   const options: { to: string; show: ReactNode }[] = [
     ...past.map((q) => ({ to: shopUrl({ q }), show: <><History className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="min-w-0 wrap-anywhere">{q}</span></> })),
     ...kinds.map((c) => ({ to: shopUrl({ category: [c.id] }), show: <><c.icon className="size-5 shrink-0 text-brand" aria-hidden="true" /><span>All in <strong>{c.label}</strong></span></> })),
+    ...brands.map((b) => ({ to: shopUrl({ brand: [b] }), show: <><Tag className="size-5 shrink-0 text-brand" aria-hidden="true" /><span className="min-w-0 wrap-anywhere">Brand: <strong>{b}</strong></span></> })),
     ...found.slice(0, 5).map(({ p }) => ({
       to: `/product/${p.id}`,
       show: <>
-        <img src={p.image_path} alt="" width={48} height={36} className="aspect-4/3 w-12 shrink-0 rounded-md bg-muted object-cover" />
-        <span className="min-w-0 grow wrap-anywhere">{p.name}</span><span className="text-sm"><PriceTag paisa={p.price_paisa} /></span>
+        <img src={thumb(p.image_path)} alt="" width={48} height={36} className="aspect-4/3 w-12 shrink-0 rounded-md bg-muted object-cover" />
+        <span className="min-w-0 grow wrap-anywhere"><Marked text={p.name} words={words} /></span><span className="text-sm"><PriceTag paisa={p.price_paisa} /></span>
       </>,
     })),
     ...(found.length > 5 ? [{ to: shopUrl({ q: text.trim() }), show: <span className="font-semibold text-brand">See all {found.length} results</span> }] : []),
@@ -65,6 +69,7 @@ export function SearchBox({ className = '' }: { className?: string }) {
       />
       <p role="status" className="sr-only">{showing && (options.length === 0 ? 'No suggestions' : `${options.length} suggestions`)}</p>
       <div className={showing ? 'absolute inset-x-0 top-full mt-2 overflow-hidden rounded-lg border bg-card shadow-lift lg:right-0 lg:left-auto lg:w-96' : 'hidden'}>
+        {near && <p className="px-3 pt-3 text-sm text-muted-foreground">Nothing is called “{text.trim()}”. Did you mean one of these?</p>}
         <div id={`${id}-list`} role="listbox" aria-label="Suggestions">
           {options.map(({ to, show }, i) => (
             /* Keeping the pointer from taking the focus stops the list closing before the click arrives */
@@ -77,4 +82,11 @@ export function SearchBox({ className = '' }: { className?: string }) {
       </div>
     </form>
   )
+}
+
+/** The name with the letters that were typed made bold. */
+function Marked({ text, words }: { text: string; words: string[] }) {
+  if (words.length === 0) return text
+  /* Words hold only letters and digits, so they are safe inside a pattern. Every second part is a match */
+  return text.split(new RegExp(`(${[...words].sort((a, b) => b.length - a.length).join('|')})`, 'gi')).map((part, i) => (i % 2 ? <mark key={i} className="bg-transparent font-bold text-brand">{part}</mark> : part))
 }

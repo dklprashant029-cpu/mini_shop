@@ -111,6 +111,12 @@ export function fits(product: Product, products: Product[]) {
   return others(product, products).filter((p) => p.stock > 0 && p.category !== product.category && shared(p) > 0).sort((a, b) => shared(b) - shared(a))
 }
 
+/** Not looked at yet, but of the kinds looked at most or for the same devices. In stock only. */
+export function picked(products: Product[], seen: Product[]) {
+  const score = (p: Product) => seen.filter((s) => s.category && s.category === p.category).length * 2 + seen.filter((s) => s.works_with.some((d) => p.works_with.includes(d))).length
+  return products.filter((p) => p.stock > 0 && !seen.includes(p) && score(p) > 0).sort((a, b) => score(b) - score(a))
+}
+
 const others = (product: Product, products: Product[]) => products.filter((p) => p.id !== product.id && !(p.variant_group && p.variant_group === product.variant_group && p.shop_id === product.shop_id))
 
 /** Shows its children once the products are here, and says what is happening until then. */

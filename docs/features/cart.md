@@ -6,7 +6,7 @@ Let buyers change their selection before paying.
 
 ## Screens
 
-Cart Sheet and empty cart
+Cart Sheet, which opens by itself after something is added, and the full page at /cart
 
 ## Data used
 

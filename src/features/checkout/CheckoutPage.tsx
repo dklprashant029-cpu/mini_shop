@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { Field, LongField } from '@/components/Field'
+import { Field, LongField, SelectField } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { beGuest, explain, useAuth } from '@/features/auth/auth'
@@ -12,6 +12,7 @@ import { smaller } from '@/features/catalog/details'
 import { useProducts, WhenLoaded } from '@/features/catalog/products'
 import { parseMobile } from '@/features/seller/shops'
 import { useTitle } from '@/lib/use-title'
+import { provinces, withDistrict } from './districts'
 import { explainPayment, newKey, onlinePayment, orderWithCash, PaymentError, startPayment, unanswered, type Delivery } from './payment'
 
 export function CheckoutPage({ onCart }: { onCart: () => void }) {
@@ -24,7 +25,7 @@ export function CheckoutPage({ onCart }: { onCart: () => void }) {
   )
 }
 
-const fields = ['recipient', 'phone', 'email', 'address'] as const
+const fields = ['recipient', 'phone', 'email', 'district', 'address'] as const
 
 function Review({ onCart }: { onCart: () => void }) {
   const { lines, clear } = useCart()
@@ -35,7 +36,7 @@ function Review({ onCart }: { onCart: () => void }) {
   const [online, setOnline] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
-  const [missing, setMissing] = useState<Partial<Delivery>>({})
+  const [missing, setMissing] = useState<Partial<Record<typeof fields[number], string>>>({})
   /* The same order sent again keeps its key, so a lost answer can't turn into two orders */
   const sent = useRef({ order: '', key: '' })
   const [unsure] = useState(() => unanswered.read() === 'cash')
@@ -54,13 +55,14 @@ function Review({ onCart }: { onCart: () => void }) {
     if (busy || short || offline) return
     const form = e.currentTarget
     const data = new FormData(form)
-    const text = (name: string) => String(data.get(name)).trim().replace(/\r\n/g, '\n')
-    const delivery: Delivery = { recipient: text('recipient'), phone: parseMobile(text('phone')) ?? '', email: text('email'), address: text('address') }
+    const text = (name: string) => String(data.get(name) ?? '').trim().replace(/\r\n/g, '\n')
+    const delivery: Delivery = { recipient: text('recipient'), phone: parseMobile(text('phone')) ?? '', email: text('email'), address: text('address') && withDistrict(text('address'), text('district')) }
     const found: typeof missing = {}
     if (delivery.recipient.length < 2) found.recipient = 'Write the name of the person who will receive it.'
     if (!delivery.phone) found.phone = 'Write a Nepali mobile number: 10 digits starting with 97 or 98.'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(delivery.email)) found.email = 'Write an email address, for example name@example.com.'
-    if (delivery.address.length < 5) found.address = 'Write the full address, for example the area, street and city.'
+    if (!text('district')) found.district = 'Choose the district it should go to.'
+    if (text('address').length < 5) found.address = 'Write the full address, for example the area, street and city.'
     setMissing(found)
     const first = fields.find((k) => found[k])
     if (first) {
@@ -144,7 +146,11 @@ function Review({ onCart }: { onCart: () => void }) {
         <Field label="Full name" name="recipient" autoComplete="name" maxLength={80} error={missing.recipient} />
         <Field label="Mobile number" name="phone" type="tel" autoComplete="tel" error={missing.phone} hint="The shop may call you before delivering." />
         <Field label="Email" name="email" type="email" autoComplete="email" maxLength={200} defaultValue={user?.email} error={missing.email} />
-        <LongField label="Address" name="address" autoComplete="street-address" rows={3} maxLength={300} error={missing.address} hint="Area, street, city, and a landmark if it helps." />
+        <SelectField label="District" name="district" defaultValue="" error={missing.district}>
+          <option value="" disabled>Choose…</option>
+          {provinces.map(([province, all]) => <optgroup key={province} label={province}>{all.map((d) => <option key={d}>{d}</option>)}</optgroup>)}
+        </SelectField>
+        <LongField label="Address" name="address" autoComplete="street-address" rows={3} maxLength={280} error={missing.address} hint="Area, street, city, and a landmark if it helps." />
       </Card>
       <Card className="grid gap-2 p-4 md:p-6">
         {onlinePayment ? (

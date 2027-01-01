@@ -11,7 +11,7 @@ import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { FilterFields } from './components/FilterFields'
 import { ProductCard } from './components/ProductCard'
-import { applyFilters, chosen, noFilters, readFilters, shopUrl, sorts, type Filters, type Sort } from './filters'
+import { applyFilters, chosen, noFilters, readFilters, search, shopUrl, sorts, type Filters, type Sort } from './filters'
 import { useProducts, WhenLoaded } from './products'
 import { categories, labelOf } from './shop-data'
 
@@ -41,6 +41,7 @@ function Results({ filters }: { filters: Filters }) {
   const [open, setOpen] = useState(false)
 
   const found = applyFilters(products, f, ratings)
+  const near = f.q !== '' && search(products, f.q).near
   const chips = chosen(f)
   /* Replaces the address, so Back leaves the page instead of undoing one tick at a time */
   const change = (next: Filters) => startTransition(() => { show(next); go(shopUrl(next), { replace: true }) })
@@ -92,6 +93,7 @@ function Results({ filters }: { filters: Filters }) {
           <Button variant="ghost" className="text-brand" onClick={clear}>Clear all</Button>
         </div>
       )}
+      {near && found.length > 0 && <p>Nothing is called “{f.q}”. These are the closest we have.</p>}
       {found.length === 0 ? <Nothing filters={f} onClear={clear} /> : (
         <ul className={f.list ? 'grid gap-4' : 'grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4'}>
           {found.map((p) => (

@@ -7,15 +7,15 @@ import { cardSizes, smaller } from '../details'
 import { Price } from './Price'
 import { StockBadge } from './StockBadge'
 
-/** Up to four small cards under a heading, such as "You may also like". Nothing at all without products. */
-export function ProductRow({ title, products, ratings }: { title: string; products: Product[]; ratings?: Record<string, Rating> }) {
+/** Small cards, four unless `most` says otherwise, under a heading, such as "You may also like". Nothing at all without products. */
+export function ProductRow({ title, products, ratings, most = 4 }: { title: string; products: Product[]; ratings?: Record<string, Rating>; most?: number }) {
   const id = useId()
   if (products.length === 0) return null
   return (
-    <section aria-labelledby={id} className="mt-10 lg:mt-14">
-      <h2 id={id} className="text-2xl lg:text-3xl">{title}</h2>
+    <section aria-labelledby={id} className="mt-12 border-t pt-6 lg:mt-20 lg:pt-8">
+      <h2 id={id} className="text-2xl lg:text-4xl">{title}</h2>
       <ul className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
-        {products.slice(0, 4).map((p) => (
+        {products.slice(0, most).map((p) => (
           <li key={p.id} className="min-w-0">
             <Link to={`/product/${p.id}`} className="group flex h-full flex-col gap-2 overflow-hidden rounded-lg border bg-card pb-2 shadow-card transition-shadow hover:shadow-lift">
               <img src={p.image_path} srcSet={smaller(p.image_path)} sizes={cardSizes} alt="" width={400} height={300} loading="lazy" className="aspect-4/3 w-full bg-muted object-cover" />

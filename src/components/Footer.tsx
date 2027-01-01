@@ -10,7 +10,7 @@ export function Footer() {
   const groups = [
     { title: 'Shop', links: [['/shop', 'All products'], ...kinds.map((c) => [shopUrl({ category: [c.id] }), c.label])] },
     { title: 'You', links: [['/orders', 'Your orders'], ['/saved', 'Saved products'], ['/compare', 'Compare products'], ['/account', 'Your account']] },
-    { title: 'Sell', links: [['/sell', 'Open your shop']] },
+    { title: 'Help', links: [['/help', 'Delivery and returns'], ['/sell', 'Open your shop']] },
   ]
   return (
     <footer className="dark mt-12 bg-navy text-foreground">

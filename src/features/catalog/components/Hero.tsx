@@ -14,9 +14,9 @@ export function Hero() {
   const shown = kinds.slice(0, 3).map((c) => products.find((p) => p.category === c.id && p.stock > 0)!)
   const show = status === 'loading' || shown.length === 3
   return (
-    <section className="dark grid items-center gap-8 overflow-hidden rounded-lg bg-navy p-6 text-foreground md:p-10 lg:grid-cols-2 lg:p-12">
+    <section className="dark grid items-center gap-8 overflow-hidden rounded-lg bg-navy p-6 text-foreground md:p-10 lg:min-h-[30rem] lg:grid-cols-[5fr_6fr] lg:py-6 lg:pr-6 lg:pl-12">
       <div className="grid animate-in gap-4 duration-500 fade-in slide-in-from-bottom-4">
-        <h1 className="text-4xl leading-tight md:text-5xl md:leading-tight">Everyday tech, <span className="block text-brand">priced in rupees.</span></h1>
+        <h1 className="text-4xl leading-[1.05] md:text-6xl md:leading-[1.02]">Everyday tech, <span className="block text-brand">priced in rupees.</span></h1>
         <p className="max-w-md text-muted-foreground lg:text-lg">Phone and laptop accessories with clear prices and stock you can see. Pay when it arrives.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <Button asChild className="md:px-6"><Link to="/shop">Shop all products<ArrowRight aria-hidden="true" /></Link></Button>
@@ -24,7 +24,7 @@ export function Hero() {
         </div>
       </div>
       {show && (
-        <div className="grid grid-cols-3 gap-2 md:gap-4 lg:grid-cols-2 lg:grid-rows-2">
+        <div className="grid grid-cols-3 gap-2 lg:h-full lg:grid-cols-[3fr_2fr] lg:grid-rows-2">
           {[0, 1, 2].map((i) => <Shown key={i} product={shown[i]} first={i === 0} />)}
         </div>
       )}

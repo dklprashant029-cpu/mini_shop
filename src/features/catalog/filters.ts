@@ -90,6 +90,48 @@ export function matches(p: Product, words: string[]) {
   return score
 }
 
+/** How many letters to change, add, leave out or swap to get from one word to the other. Stops counting past `most`. */
+function apart(a: string, b: string, most: number) {
+  if (Math.abs(a.length - b.length) > most) return most + 1
+  let before: number[] = []
+  let last = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i]
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1)
+    }
+    before = last
+    last = row
+  }
+  return last[b.length]
+}
+
+/** The same as matches, forgiving one wrong letter in a word of four or more, and two in a long one. */
+function nearly(p: Product, words: string[]) {
+  const own = wordsOf([p.name, p.brand, labelOf(categories, p.category), ...p.works_with.map((id) => labelOf(devices, id))].join(' '))
+  let score = 1
+  for (const word of words) {
+    if (matches(p, [word])) { score += 3; continue }
+    const most = word.length < 4 ? 0 : word.length < 7 ? 1 : 2
+    /* The start of a longer word counts too, because people search while typing */
+    const best = Math.min(...own.map((w) => Math.min(apart(word, w, most), w.length > word.length ? apart(word, w.slice(0, word.length), most) : most + 1)))
+    if (best > most) return 0
+    score += 3 - best
+  }
+  return score
+}
+
+/** The products that fit the words, best first. Only when none do, `near` is true and these are the closest ones. */
+export function search(products: Product[], text: string) {
+  const words = wordsOf(text)
+  const by = (score: typeof matches) => products.map((p) => ({ p, score: score(p, words) })).filter((x) => x.score > 0)
+  const exact = by(matches)
+  if (exact.length > 0 || words.length === 0) return { near: false, found: exact }
+  const close = by(nearly)
+  return { near: close.length > 0, found: close }
+}
+
 const split = (spec: string) => { const at = spec.indexOf(': '); return { name: spec.slice(0, at), value: spec.slice(at + 2) } }
 /** One value of each chosen specification is enough, but every chosen specification must fit. */
 const fitsSpecs = (p: Product, chosen: string[]) => {
@@ -115,12 +157,9 @@ type Ratings = Record<string, Rating> | undefined
 
 /** `ratings` is missing while they load or if they can't be, and then nothing is hidden for its rating. */
 export function applyFilters(products: Product[], f: Filters, ratings: Ratings) {
-  const words = wordsOf(f.q)
   const star = (p: Product) => ratings?.[p.id]?.average ?? 0
-  const found = products
-    .map((p) => ({ p, score: matches(p, words) }))
-    .filter(({ p, score }) => score > 0
-      && (!f.category.length || f.category.includes(p.category))
+  const found = search(products, f.q).found
+    .filter(({ p }) => (!f.category.length || f.category.includes(p.category))
       && (!f.brand.length || f.brand.includes(p.brand))
       && (!f.device.length || f.device.some((d) => p.works_with.includes(d)))
       && (f.min === null || p.price_paisa >= f.min * 100)

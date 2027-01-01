@@ -7,37 +7,39 @@ import { CatchProblems } from '@/components/CatchProblems'
 import { Footer } from '@/components/Footer'
 import { UpdateNotice } from '@/components/UpdateNotice'
 import { Button } from '@/components/ui/button'
-import { Menu } from '@/features/catalog/components/Menu'
+import { PhoneMenu } from '@/components/PhoneMenu'
+import { MegaMenu } from '@/features/catalog/components/MegaMenu'
 import { RequireAdmin, useIsAdmin } from '@/features/admin/admin'
-import { AccountPage } from '@/features/auth/AccountPage'
 import { AuthProvider, RequireLogin, resetLink, useAuth } from '@/features/auth/auth'
-import { ForgotPage } from '@/features/auth/ForgotPage'
-import { LoginPage } from '@/features/auth/LoginPage'
-import { ResetPage } from '@/features/auth/ResetPage'
-import { SignupPage } from '@/features/auth/SignupPage'
-import { CartPage } from '@/features/cart/CartPage'
 import { CartSheet } from '@/features/cart/CartSheet'
 import { CartProvider, useCart } from '@/features/cart/cart'
 import { CataloguePage } from '@/features/catalog/CataloguePage'
 import { shopUrl } from '@/features/catalog/filters'
 import { ProductPage } from '@/features/catalog/ProductPage'
-import { SellerPage } from '@/features/catalog/SellerPage'
 import { ShopPage } from '@/features/catalog/ShopPage'
 import { SearchBox } from '@/features/catalog/components/SearchBox'
 import { OfflineNotice } from '@/features/catalog/components/OfflineNotice'
 import { isDeal } from '@/features/catalog/details'
 import { CheckoutDoor } from '@/features/checkout/CheckoutDoor'
 import { pick, ProductsProvider, useProducts } from '@/features/catalog/products'
-import { categories, devices, isSample, shopName } from '@/features/catalog/shop-data'
+import { isSample, shopName } from '@/features/catalog/shop-data'
 import { SavedProvider, useSaved } from '@/features/saved/saved'
-import { ComparePage } from '@/features/saved/ComparePage'
 import { SavedPage } from '@/features/saved/SavedPage'
 import { useWaiting, WaitingCount, WaitingProvider } from '@/features/seller/waiting'
-import { OrderPage } from '@/features/orders/OrderPage'
-import { OrdersPage } from '@/features/orders/OrdersPage'
 
-/* Most visitors only shop, so the screens for selling, managing and paying are downloaded when they are opened */
+/* Most visitors only shop, so every other screen is downloaded when it is opened */
 const page = <P extends object>(load: () => Promise<ComponentType<P>>) => lazy(() => load().then((found) => ({ default: found })))
+const ForgotPage = page(() => import('@/features/auth/ForgotPage').then((m) => m.ForgotPage))
+const LoginPage = page(() => import('@/features/auth/LoginPage').then((m) => m.LoginPage))
+const ResetPage = page(() => import('@/features/auth/ResetPage').then((m) => m.ResetPage))
+const SignupPage = page(() => import('@/features/auth/SignupPage').then((m) => m.SignupPage))
+const AccountPage = page(() => import('@/features/auth/AccountPage').then((m) => m.AccountPage))
+const ComparePage = page(() => import('@/features/saved/ComparePage').then((m) => m.ComparePage))
+const OrderPage = page(() => import('@/features/orders/OrderPage').then((m) => m.OrderPage))
+const OrdersPage = page(() => import('@/features/orders/OrdersPage').then((m) => m.OrdersPage))
+const SellerPage = page(() => import('@/features/catalog/SellerPage').then((m) => m.SellerPage))
+const CartPage = page(() => import('@/features/cart/CartPage').then((m) => m.CartPage))
+const HelpPage = page(() => import('@/HelpPage').then((m) => m.HelpPage))
 const AdminPage = page(() => import('@/features/admin/AdminPage').then((m) => m.AdminPage))
 const DashboardPage = page(() => import('@/features/admin/DashboardPage').then((m) => m.DashboardPage))
 const ProductFormPage = page(() => import('@/features/admin/ProductFormPage').then((m) => m.ProductFormPage))
@@ -104,9 +106,12 @@ function Shell() {
       {/* Stays in view on desktop only: phones already have the bar at the bottom */}
       <header className="border-b bg-card lg:sticky lg:top-0 lg:z-40">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 lg:flex-nowrap">
-          <Link to="/" className="flex min-h-11 items-center gap-2 font-bold tracking-tight lg:shrink-0 lg:text-lg">
-            <img src="/favicon.svg" alt="" width={28} height={28} className="size-7" />{shopName}
+          <div className="flex items-center gap-1 lg:shrink-0">
+          <PhoneMenu className="-ml-2 lg:hidden" />
+          <Link to="/" className="flex min-h-11 items-center gap-2 font-bold tracking-tight lg:text-lg">
+            <img src="/favicon.svg" alt="" width={28} height={28} className="size-7 max-[22rem]:hidden" />{shopName}
           </Link>
+          </div>
           <SearchBox className={`order-last w-full pt-1 pb-1 lg:order-none lg:w-auto lg:max-w-xl lg:grow lg:p-0 ${browsing ? '' : 'hidden lg:block'}`} />
           <div className="flex items-center gap-1">
             <Nav className="hidden lg:flex" isAdmin={isAdmin} onCart={openCart} />
@@ -122,7 +127,7 @@ function Shell() {
           </div>
         </div>
       </header>
-      {browsing && <Categories />}
+      {browsing && <MegaMenu />}
       {/* Only the catalogue has nothing half-written on it */}
       <UpdateNotice safe={count === 0 && !cartOpen && pathname === '/'} />
       <OfflineNotice />
@@ -164,6 +169,7 @@ function Shell() {
             <Route path="new" element={<ProductFormPage />} />
             <Route path="product/:id" element={<ProductFormPage />} />
           </Route>
+          <Route path="help" element={<HelpPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         </div>
@@ -188,30 +194,6 @@ function Promotion() {
   const deals = products.filter((p) => isDeal(p) && p.stock > 0).length
   if (deals === 0) return null
   return <Link to={shopUrl({ deal: true })} className="flex min-h-11 items-center justify-center bg-primary px-4 text-center text-sm font-semibold text-primary-foreground underline-offset-4 hover:underline">{deals === 1 ? 'One price has' : `${deals} prices have`} come down. See what’s cheaper</Link>
-}
-
-/** Desktop only; phones have the same choices on the home page and under Filters. */
-function Categories() {
-  const { products } = useProducts()
-  const { pathname, search } = useLocation()
-  const link = 'flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-muted aria-[current=page]:text-brand'
-  const kinds = categories.filter((c) => products.some((p) => p.category === c.id))
-  const fits = devices.filter((d) => products.some((p) => p.works_with.includes(d.id)))
-  const brands = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort().slice(0, 12)
-  if (kinds.length === 0) return null
-  return (
-    <nav aria-label="Categories" className="hidden border-b bg-card lg:block">
-      <div className="mx-auto flex w-full max-w-7xl px-1">
-      <Link to="/shop" aria-current={pathname === '/shop' && !search ? 'page' : undefined} className={link}>All products</Link>
-      {kinds.map((c) => {
-        const to = shopUrl({ category: [c.id] })
-        return <Link key={c.id} to={to} aria-current={to === `/shop${search}` ? 'page' : undefined} className={link}>{c.label}</Link>
-      })}
-      {fits.length > 0 && <Menu label="Shop by device" className={link} links={fits.map((d) => ({ to: shopUrl({ device: [d.id] }), label: d.label, icon: d.icon }))} />}
-      {brands.length > 1 && <Menu label="Brands" className={link} links={brands.map((b) => ({ to: shopUrl({ brand: [b] }), label: b }))} />}
-      </div>
-    </nav>
-  )
 }
 
 /** One set of links: a bar at the bottom on phones and tablets, in the header on desktop. */
