@@ -22,6 +22,8 @@ Phone numbers are for the seller and admins only.
 Approved shops list products without asking. Commission is 0% for now and is set on `/admin/payments`.
 Customers pay the owner, who pays the sellers and records it. Paid orders marked needs_review aren't counted as owed until the owner sorts them out in the Table Editor.
 
+Customers can ask once to return a delivered item, within 15 days. The shop accepts, or refuses with a reason, and ends an accepted return once the money is back. Returned items no longer count as sales; the shop corrects the stock itself.
+
 ## Acceptance checklist
 
 - [ ] The form and the list fit without sideways scrolling at 360px and on desktop.
@@ -32,4 +34,5 @@ Customers pay the owner, who pays the sellers and records it. Paid orders marked
 - [ ] A seller cannot review their own product.
 - [ ] A seller sees only their own items in a shared order, and no order without their items.
 - [ ] A payment to a seller cannot be recorded twice or be more than is owed.
+- [ ] Only the buyer can ask for a return, and only the shop that sold the item can answer it.
 - [ ] An approved seller cannot change the shop's name.

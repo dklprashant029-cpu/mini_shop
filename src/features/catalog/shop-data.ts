@@ -6,8 +6,10 @@ import { Cable, Headphones, Laptop, Monitor, Smartphone, TabletSmartphone, Watch
  */
 export const isSample = true
 export const shopName = 'HimalayaTech Hub'
+/** The database checks the same number of days: ask_return in supabase/016-returns.sql */
+export const returnDays = 15
 /** Shown beside the buy button, and hidden while empty. The owner's rule (2027-01-01): it is a promise to customers */
-export const returnPolicy = 'Return it within 15 days if it arrives damaged or isn’t what you ordered.'
+export const returnPolicy = `Return it within ${returnDays} days if it arrives damaged or isn’t what you ordered.`
 
 /* The ids are saved with each product and used in addresses, so change only the labels */
 type Kind = { id: string; label: string; icon: LucideIcon }

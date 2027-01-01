@@ -1,3 +1,4 @@
+import { returnDays } from '@/features/catalog/shop-data'
 import { supabase } from '@/lib/supabase'
 
 /*
@@ -10,8 +11,20 @@ export type OrderStatus = 'pending' | 'paid' | 'failed' | 'placed' | 'delivered'
 
 export const isCash = ({ status }: { status: OrderStatus }) => status === 'placed' || status === 'delivered' || status === 'cancelled'
 
+/** One request for each item: asked, then refused or accepted, then returned once the money is back */
+export type Return = { return_state: 'asked' | 'accepted' | 'refused' | 'returned' | null; return_reason: '' | 'damaged' | 'wrong'; /** From the customer */ return_note: string; /** Why the shop refused */ return_answer: string }
+
+export const reasons = { damaged: 'It arrived damaged or doesn’t work', wrong: 'It isn’t what I ordered' }
+
+/** The last moment to ask for a return, or null if this item can't be returned. */
+export function returnBy({ state, delivered_at, return_state }: OrderItem) {
+  if (state !== 'delivered' || !delivered_at || return_state) return null
+  const last = new Date(Date.parse(delivered_at) + returnDays * 24 * 60 * 60 * 1000)
+  return last > new Date() ? last : null
+}
+
 /** The name and price are the ones saved at the time of purchase, not today's. */
-export type OrderItem = { id: string; product_name: string; unit_price_paisa: number; quantity: number; /** Used for cash orders: each shop finishes its own items */ state: 'open' | 'delivered' | 'cancelled'; /** Cancelled by the customer, not by the shop */ by_customer: boolean; /** When the shop sent it. Cash orders only */ sent_at: string | null }
+export type OrderItem = { id: string; product_name: string; unit_price_paisa: number; quantity: number; /** Used for cash orders: each shop finishes its own items */ state: 'open' | 'delivered' | 'cancelled'; /** Cancelled by the customer, not by the shop */ by_customer: boolean; /** When the shop sent it. Cash orders only */ sent_at: string | null; /** When the shop marked it as delivered */ delivered_at: string | null } & Return
 
 export type Order = {
   id: string
@@ -31,7 +44,7 @@ function orders() {
   if (!supabase) throw new Error('Supabase is not set up')
   return supabase
     .from('orders')
-    .select('id, total_paisa, status, transaction_id, created_at, recipient, phone, email, address, order_items(id, product_name, unit_price_paisa, quantity, state, by_customer, sent_at)')
+    .select('id, total_paisa, status, transaction_id, created_at, recipient, phone, email, address, order_items(id, product_name, unit_price_paisa, quantity, state, by_customer, sent_at, delivered_at, return_state, return_reason, return_note, return_answer)')
     .order('product_name', { referencedTable: 'order_items' })
     .abortSignal(AbortSignal.timeout(15000))
 }

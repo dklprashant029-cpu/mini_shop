@@ -50,6 +50,8 @@ const words: Record<string, string> = {
   changed: 'Something has changed since you opened this page. Refresh it, then try again.',
   reason_needed: 'Write a reason first.',
   too_late: 'This order can’t be cancelled any more, because it has been sent or finished. Refresh the page to see what has happened to it.',
+  return_over: 'This can’t be returned here any more. Refresh the page to see why.',
+  note_needed: 'Write a few words about what is wrong, up to 500 letters.',
   too_much: 'That’s more than you owe this shop.',
 }
 

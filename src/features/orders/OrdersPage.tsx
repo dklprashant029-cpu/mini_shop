@@ -33,8 +33,11 @@ export function OrdersPage() {
   )
 }
 
+const answer = { asked: 'waiting for the shop', accepted: 'accepted', refused: 'not accepted', returned: 'done' }
+
 function OrderCard({ order }: { order: Order }) {
   const number = orderNumber(order)
+  const returns = order.order_items.filter((i) => i.return_state)
   return (
     <Card className="h-full gap-2 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,6 +46,7 @@ function OrderCard({ order }: { order: Order }) {
       </div>
       <p className="text-sm text-muted-foreground"><time dateTime={order.created_at}>{orderDate(order)}</time></p>
       <p className="wrap-anywhere">{order.order_items.map((i) => `${i.quantity} × ${i.product_name}`).join(', ')}</p>
+      {returns.map((i) => <p key={i.id} className="text-sm text-muted-foreground wrap-anywhere">Return of {i.product_name}: {answer[i.return_state!]}</p>)}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
         <PriceTag paisa={order.total_paisa} />
         <Button asChild variant="outline">

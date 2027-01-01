@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { PriceTag } from '@/features/catalog/components/PriceTag'
 import { orderDate, orderNumber } from '@/features/orders/orders'
+import { AnswerReturn } from './AnswerReturn'
 import { FinishOrder } from './FinishOrder'
 import type { SoldOrder } from './sales'
 import { useWaiting } from './waiting'
@@ -28,9 +29,12 @@ export function SoldOrders({ orders, ours = false, onDone }: { orders: SoldOrder
             {o.needs_review && <p className="text-warning">Wait before sending this. Something in this order sold out before it was paid for, so it has to be sorted out first.</p>}
             <ul className="grid gap-2">
               {o.items.map((i) => (
-                <li key={i.id} className="flex flex-wrap justify-between gap-x-4">
-                  <span className="min-w-0 wrap-anywhere">{i.quantity} × {i.product_name}</span>
-                  <PriceTag paisa={i.unit_price_paisa * i.quantity} />
+                <li key={i.id}>
+                  <div className="flex flex-wrap justify-between gap-x-4">
+                    <span className="min-w-0 wrap-anywhere">{i.quantity} × {i.product_name}</span>
+                    <PriceTag paisa={i.unit_price_paisa * i.quantity} />
+                  </div>
+                  <AnswerReturn item={i} ours={ours} onDone={onDone} />
                 </li>
               ))}
             </ul>

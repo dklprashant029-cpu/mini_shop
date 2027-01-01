@@ -10,6 +10,7 @@ import { useProducts } from '@/features/catalog/products'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { CancelOrder } from './components/CancelOrder'
+import { ReturnItem } from './components/ReturnItem'
 import { OrderStatusBadge } from './components/OrderStatusBadge'
 import { fetchOrder, isCash, onTheWay, orderDate, orderNumber, type Order, type OrderStatus } from './orders'
 
@@ -29,13 +30,14 @@ export function OrderPage() {
   const { loading, failed, data, retry } = useLoaded(`${user?.id} ${id}`, () => fetchOrder(id))
   /* The button is gone afterwards, so keyboard users continue from the top. The stock has just gone up */
   const cancelled = () => { toast('Order cancelled'); document.getElementById('main')?.focus(); retry(); reload() }
+  const asked = () => { toast('Return request sent'); document.getElementById('main')?.focus(); retry() }
   return (
     <div className="mx-auto max-w-2xl">
       <Link to="/orders" className="inline-flex min-h-11 items-center gap-2 text-brand underline-offset-4 hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" />My orders
       </Link>
       <div className="mt-2">
-        {loading || failed ? <Waiting what="the order" failed={failed} retry={retry} /> : data ? <Receipt order={data} onCancelled={cancelled} /> : <NoOrder />}
+        {loading || failed ? <Waiting what="the order" failed={failed} retry={retry} /> : data ? <Receipt order={data} onCancelled={cancelled} onAsked={asked} /> : <NoOrder />}
       </div>
     </div>
   )
@@ -51,7 +53,7 @@ function NoOrder() {
   )
 }
 
-function Receipt({ order, onCancelled }: { order: Order; onCancelled: () => void }) {
+function Receipt({ order, onCancelled, onAsked }: { order: Order; onCancelled: () => void; onAsked: () => void }) {
   const title = `${order.status === 'paid' || order.status === 'delivered' ? 'Receipt' : 'Order'} ${orderNumber(order)}`
   useTitle(title)
   const coming = onTheWay(order)
@@ -79,6 +81,7 @@ function Receipt({ order, onCancelled }: { order: Order; onCancelled: () => void
               {order.status === 'placed' && item.state === 'delivered' && <p className="text-success">Delivered</p>}
               {order.status === 'placed' && item.state === 'open' && item.sent_at && <p className="text-brand">On the way</p>}
               {item.state === 'cancelled' && <p className="text-destructive">{item.by_customer ? 'Cancelled by you' : 'Cancelled by the shop'}</p>}
+              {item.state === 'delivered' && <ReturnItem item={item} onDone={onAsked} />}
             </li>
           ))}
         </ul>
