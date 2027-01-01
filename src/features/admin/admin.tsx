@@ -74,28 +74,35 @@ export async function fetchOne(id: string, seller?: string) {
   return data && complete(data)
 }
 
-export type Details = Omit<Product, 'id' | 'image_path' | 'created_at' | 'shop_id'>
+export type Details = Omit<Product, 'id' | 'image_path' | 'created_at' | 'shop_id' | 'more_photos'>
 
 /** Its message is written for the admin or seller. */
 export class SaveError extends Error {}
 
 /** Adds a product, or saves only what changed, so an old form can't undo a newer stock number. */
-export async function saveProduct(was: Product | null, details: Details, photo: Blob | null, seller?: string) {
+export async function saveProduct(was: Product | null, details: Details, photo: Blob | null, extras: (string | Blob)[], seller?: string) {
   const change: Partial<Product> = was
     ? Object.fromEntries(Object.entries(details).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(was[k as keyof Details])))
     : { ...details, ...(seller && { shop_id: seller }) }
   /* A shop's photos are in its own folder, also when an admin changes one */
   const owner = was ? was.shop_id : seller
   const photos = shop().storage.from('product-images')
-  if (photo) {
+  const uploaded: string[] = []
+  const upload = async (picture: Blob) => {
     const path = `${owner ? `${owner}/` : ''}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
-    const { error } = await photos.upload(path, photo, { contentType: 'image/jpeg', cacheControl: '31536000' })
+    const { error } = await photos.upload(path, picture, { contentType: 'image/jpeg', cacheControl: '31536000' })
     if (error) {
       console.warn('Photo was not uploaded:', error)
+      if (uploaded.length > 0) await photos.remove(uploaded)
       throw new SaveError('The photo couldn’t be uploaded, so nothing was saved. Check your connection and that you’re still signed in, then try again.')
     }
-    change.image_path = path
+    uploaded.push(path)
+    return path
   }
+  if (photo) change.image_path = await upload(photo)
+  const more: string[] = []
+  for (const extra of extras) more.push(typeof extra === 'string' ? extra : await upload(extra))
+  if (JSON.stringify(more) !== JSON.stringify(was?.more_photos ?? [])) change.more_photos = more
   if (Object.keys(change).length === 0) return
 
   const table = shop().from('products')
@@ -104,13 +111,14 @@ export async function saveProduct(was: Product | null, details: Details, photo: 
     console.warn('Product was not saved:', error)
     /* Without a code there was no answer, so it may have been saved: keep the photo */
     if (!error.code) throw new SaveError('We lost the connection while saving. Look at the product list to see whether it was saved before you try again.')
-    if (change.image_path) await photos.remove([change.image_path])
+    if (uploaded.length > 0) await photos.remove(uploaded)
     /* PGRST116: no row was changed. 42501: the database refused */
     if (error.code === 'PGRST116' || error.code === '42501') throw new SaveError('This account isn’t allowed to change that product, so nothing was saved.')
     throw new SaveError('The product couldn’t be saved. Please try again.')
   }
-  /* The old photo isn't used any more. If this fails it only takes up a little space */
-  if (was && change.image_path && !was.image_path.startsWith('/')) await photos.remove([was.image_path])
+  /* Photos that aren't used any more. If this fails they only take up a little space */
+  const unused = was ? [...(change.image_path ? [was.image_path] : []), ...was.more_photos.filter((path) => !more.includes(path))].filter((path) => !path.startsWith('/')) : []
+  if (unused.length > 0) await photos.remove(unused)
 }
 
 /** Changes only the stock. Putting stock back works only while it is still 0, so it can't undo a newer number. */
@@ -127,7 +135,7 @@ export async function saveStock(id: string, stock: number) {
 }
 
 /** Removes a product for good. The database refuses if it is in an order. */
-export async function deleteProduct({ id, image_path }: Product) {
+export async function deleteProduct({ id, image_path, more_photos }: Product) {
   const { error } = await shop().from('products').delete().eq('id', id).select('id').abortSignal(AbortSignal.timeout(15000)).single()
   if (error) {
     console.warn('Product was not deleted:', error)
@@ -137,6 +145,7 @@ export async function deleteProduct({ id, image_path }: Product) {
     if (error.code === 'PGRST116') throw new SaveError('Nothing was deleted. It may already be gone: refresh the page to check.')
     throw new SaveError('The product couldn’t be deleted. Please try again.')
   }
-  /* If this fails, the leftover photo only takes up a little space */
-  if (!image_path.startsWith('/')) await shop().storage.from('product-images').remove([image_path])
+  /* If this fails, the leftover photos only take up a little space */
+  const files = [image_path, ...more_photos].filter((path) => !path.startsWith('/'))
+  if (files.length > 0) await shop().storage.from('product-images').remove(files)
 }

@@ -36,6 +36,18 @@ export type Delivery = { recipient: string; phone: string; email: string; addres
 /** Online payment is hidden until VITE_ONLINE_PAYMENT is "on", which also needs KHALTI_SECRET_KEY on the server. */
 export const onlinePayment = import.meta.env.VITE_ONLINE_PAYMENT === 'on'
 
+const UNANSWERED = 'shop-unanswered'
+
+/**
+ * Remembers on this device that an order was sent and not answered yet, and how it is paid. The cart
+ * is still full after a refresh, so this is how the checkout knows to warn before a second order.
+ */
+export const unanswered = {
+  read: () => { try { return localStorage.getItem(UNANSWERED) } catch { return null } },
+  set: (how: 'cash' | 'online') => { try { localStorage.setItem(UNANSWERED, how) } catch { /* storage can be unavailable */ } },
+  done: () => { try { localStorage.removeItem(UNANSWERED) } catch { /* storage can be unavailable */ } },
+}
+
 const itemsOf = (lines: CartLine[]) => lines.map((l) => ({ id: l.product.id, quantity: l.quantity }))
 
 /** A random UUID. crypto.randomUUID is missing when the shop is opened over plain HTTP, as on a phone during development. */

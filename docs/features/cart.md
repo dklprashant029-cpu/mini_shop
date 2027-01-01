@@ -10,10 +10,11 @@ Cart Sheet and empty cart
 
 ## Data used
 
-Product IDs and quantities in React state, plus current catalogue data
+Product IDs and quantities in React state, kept on this device in localStorage by the owner's choice (2027-01-01), plus current catalogue data
 
 ## Rules
 
+A refresh keeps the cart. Signing out and a finished order empty it.
 Combine repeated additions into one line.
 Use QuantityStepper for whole numbers from one to available stock.
 Provide a separate Remove button.
@@ -28,6 +29,7 @@ TODO - Pick a short message for an empty cart.
 - [ ] Changing a quantity updates CartSummary immediately.
 - [ ] Removing the last item shows the empty state.
 - [ ] Closing and reopening the Sheet keeps the items.
+- [ ] After a lost answer and a refresh, the checkout says to look at My orders first.
 
 ## Prompt to give the AI
 

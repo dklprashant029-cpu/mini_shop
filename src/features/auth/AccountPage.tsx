@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useIsAdmin } from '@/features/admin/admin'
 import { useCart } from '@/features/cart/cart'
+import { unanswered } from '@/features/checkout/payment'
 import { useSaved } from '@/features/saved/saved'
 import { useWaiting, WaitingCount } from '@/features/seller/waiting'
 import { supabase } from '@/lib/supabase'
@@ -27,7 +28,7 @@ export function AccountPage() {
     /* Only this browser; other devices stay signed in */
     const { error } = await supabase.auth.signOut({ scope: 'local' })
     if (error) { setProblem(explain(error)); setBusy(false) }
-    else { clear(); forget() } /* someone else may use this browser next */
+    else { clear(); forget(); unanswered.done() } /* someone else may use this browser next */
   }
 
   return (

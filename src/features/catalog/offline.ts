@@ -26,7 +26,9 @@ export async function keepPhotos(products: Product[]) {
   try {
     const photos = await caches.open('product-photos')
     const wanted = products.map((p) => p.image_path).filter((path) => /^https?:/.test(path))
-    for (const old of await photos.keys()) if (!wanted.includes(old.url)) await photos.delete(old)
+    /* The extra photos are only kept once somebody has looked at them */
+    const used = [...wanted, ...products.flatMap((p) => p.more_photos ?? [])]
+    for (const old of await photos.keys()) if (!used.includes(old.url)) await photos.delete(old)
     for (const url of wanted) {
       if (!await photos.match(url, { ignoreVary: true })) await photos.add(new Request(url, { mode: 'cors', credentials: 'omit' })).catch(() => {})
     }

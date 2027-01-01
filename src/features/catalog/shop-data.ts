@@ -6,6 +6,8 @@ import { Cable, Headphones, Laptop, Monitor, Smartphone, TabletSmartphone, Watch
  */
 export const isSample = true
 export const shopName = 'HimalayaTech Hub'
+/** Shown beside the buy button. Empty until the owner gives the real rule: it is a promise to customers */
+export const returnPolicy = ''
 
 /* The ids are saved with each product and used in addresses, so change only the labels */
 type Kind = { id: string; label: string; icon: LucideIcon }

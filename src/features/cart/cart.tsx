@@ -1,4 +1,4 @@
-import { createContext, use, useState, type ReactNode } from 'react'
+import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { useProducts } from '@/features/catalog/products'
 import type { Product } from '@/features/catalog/types'
@@ -22,10 +22,31 @@ export function useCart() {
   return cart
 }
 
-/** Holds only product IDs and quantities; names, prices and stock always come from the catalogue. */
+const KEY = 'shop-cart'
+
+/** What this device kept, without anything that isn't a whole number of something. */
+function readCart(): Record<string, number> {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    return Object.fromEntries(Object.entries(kept ?? {}).filter(([, n]) => Number.isInteger(n) && n > 0))
+  } catch {
+    return {}
+  }
+}
+
+/** Kept on this device, so a refresh doesn't empty it. Signing out does. Holds only product IDs and quantities; names, prices and stock always come from the catalogue. */
 export function CartProvider({ children }: { children: ReactNode }) {
   const { products } = useProducts()
-  const [quantities, setQuantities] = useState<Record<string, number>>({})
+  const [quantities, setQuantities] = useState(readCart)
+  useEffect(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(quantities)) } catch { /* storage can be full or unavailable */ }
+  }, [quantities])
+  /* Another tab changed it: follow, so that an order placed there isn't placed again here */
+  useEffect(() => {
+    const follow = (e: StorageEvent) => { if (e.key === KEY || e.key === null) setQuantities(readCart()) }
+    addEventListener('storage', follow)
+    return () => removeEventListener('storage', follow)
+  }, [])
   const lines = Object.entries(quantities).flatMap(([id, quantity]) => {
     const product = products.find((p) => p.id === id)
     return product ? [{ product, quantity }] : []

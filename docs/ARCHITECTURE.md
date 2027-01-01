@@ -68,7 +68,7 @@ Store money as whole paisa (100 paisa = NPR 1).
 
 | Table | Columns |
 | --- | --- |
-| products | id, name, description, price_paisa, stock, image_path, image_alt, active, category, brand, works_with, shop_id (empty for our own) |
+| products | id, name, description, price_paisa, stock, image_path, image_alt, more_photos (up to four, uploaded files only), active, category, brand, works_with, shop_id (empty for our own) |
 | profiles | id (Auth user ID), role (customer or admin) |
 | orders | id, user_id, total_paisa, status, pidx (unique), transaction_id (unique), needs_review, recipient, phone, email, address, request_key, created_at |
 | reviews | id, product_id, user_id, name, rating (1 to 5), comment, verified, created_at |

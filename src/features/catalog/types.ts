@@ -7,6 +7,8 @@ export type Product = {
   stock: number
   image_path: string
   image_alt: string
+  /** Up to four others, stored like image_path */
+  more_photos: string[]
   active: boolean
   /** An id from `categories` in shop-data.ts, or empty */
   category: string
@@ -22,4 +24,4 @@ export type Product = {
 export type Seller = { id: string; name: string; description: string }
 
 /** Fills in the newer details, for a catalogue saved on a phone before they existed. */
-export const complete = (p: Partial<Product>) => ({ category: '', brand: '', works_with: [], created_at: '', shop_id: null, ...p }) as Product
+export const complete = (p: Partial<Product>) => ({ category: '', brand: '', works_with: [], created_at: '', shop_id: null, more_photos: [], ...p }) as Product

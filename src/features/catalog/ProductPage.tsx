@@ -1,4 +1,4 @@
-import { Banknote, ChevronRight, CircleCheck, Undo2 } from 'lucide-react'
+import { Banknote, ChevronRight, CircleCheck, PackageOpen, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { NotFoundPage } from '@/NotFoundPage'
@@ -13,13 +13,14 @@ import { SaveButton } from '@/features/saved/SaveButton'
 import { useSaved } from '@/features/saved/saved'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
+import { Gallery } from './components/Gallery'
 import { PriceTag } from './components/PriceTag'
 import { ProductRow } from './components/ProductRow'
 import { SoldBy } from './components/SoldBy'
 import { StockBadge } from './components/StockBadge'
 import { shopUrl } from './filters'
 import { alike, pick, useProducts, WhenLoaded } from './products'
-import { categories, devices, labelOf } from './shop-data'
+import { categories, devices, labelOf, returnPolicy } from './shop-data'
 import type { Product } from './types'
 
 export function ProductPage() {
@@ -41,6 +42,7 @@ const facts = [
   ...(onlinePayment ? [] : [{ icon: Banknote, text: 'Pay in cash when it arrives.' }]),
   { icon: CircleCheck, text: 'The price you see is the price you pay. Checkout adds nothing.' },
   ...(onlinePayment ? [] : [{ icon: Undo2, text: 'Changed your mind? Cancel free until the order is sent.' }]),
+  ...(returnPolicy ? [{ icon: PackageOpen, text: returnPolicy }] : []),
 ]
 
 function Details({ product }: { product: Product }) {
@@ -79,7 +81,7 @@ function Details({ product }: { product: Product }) {
         </ol>
       </nav>
       <div className="mt-2 grid gap-6 md:grid-cols-2 md:gap-8">
-        <div className="self-start rounded-lg border bg-muted p-2 shadow-card md:p-3"><img src={product.image_path} alt={product.image_alt} width={400} height={300} className="aspect-4/3 w-full rounded-md object-cover" /></div>
+        <Gallery product={product} />
         <div className="flex min-w-0 flex-col items-start gap-4">
           <h1 className="text-3xl leading-tight wrap-anywhere lg:text-5xl">{product.name}</h1>
           {rating && <RatingLine {...rating} />}

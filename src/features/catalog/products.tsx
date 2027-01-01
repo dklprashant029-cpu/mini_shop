@@ -23,7 +23,7 @@ async function fetchCatalogue(): Promise<{ products: Product[]; shops: Seller[] 
   const shops: Seller[] = open.data ?? []
   /* Admins are also given a suspended shop's products. They should see the same shop as customers */
   const products = data.map(complete).filter((p) => !p.shop_id || shops.some((s) => s.id === p.shop_id))
-  return { products: products.map((p) => ({ ...p, image_path: photoUrl(p.image_path) })), shops }
+  return { products: products.map((p) => ({ ...p, image_path: photoUrl(p.image_path), more_photos: p.more_photos.map(photoUrl) })), shops }
 }
 
 /** A path starting with / is a file in public/; anything else is an uploaded photo. */

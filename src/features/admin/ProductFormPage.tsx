@@ -13,6 +13,7 @@ import { parseNpr } from '@/lib/money'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { adminArea, fetchOne, SaveError, saveProduct, Waiting, type Area } from './admin'
+import { MorePhotos, stored, type Extra } from './components/MorePhotos'
 import { photoTypes, preparePhoto } from './photo'
 
 /** The largest whole number the database column holds. */
@@ -36,6 +37,8 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
   const picked = useRef(0)
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
   const [preparing, setPreparing] = useState(false)
+  const [extras, setExtras] = useState<Extra[]>(() => (product?.more_photos ?? []).map(stored))
+  const [preparingMore, setPreparingMore] = useState(false)
   const [problems, setProblems] = useState<Problems>({})
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
@@ -65,7 +68,7 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (busy || preparing) return
+    if (busy || preparing || preparingMore) return
     const form = e.currentTarget
     const data = new FormData(form)
     const text = (name: string) => String(data.get(name)).trim()
@@ -102,7 +105,7 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
         category: text('category'),
         brand: text('brand'),
         works_with: devices.map((d) => d.id).filter((id) => data.getAll('works_with').includes(id)),
-      }, photo?.blob ?? null, area.shop)
+      }, photo?.blob ?? null, extras.map((x) => ('path' in x ? x.path : x.blob)), area.shop)
       reload()
       toast(`${text('name')} saved`)
       if (open.current) navigate(area.list)
@@ -128,6 +131,7 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
           {preparing && <p role="status">Preparing the photo…</p>}
         </div>
         <Field label="What the photo shows" name="alt" maxLength={300} defaultValue={product?.image_alt} error={problems.alt} hint="Read aloud to people who can’t see it, for example “White earbuds in an open case”." />
+        <MorePhotos photos={extras} onChange={setExtras} onBusy={setPreparingMore} />
         <Field label="Name" name="name" autoComplete="off" maxLength={120} defaultValue={product?.name} error={problems.name} />
         <LongField label="Description" name="description" rows={4} maxLength={5000} defaultValue={product?.description} />
         <div className="grid items-start gap-6 md:grid-cols-2">
@@ -154,7 +158,7 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
         </label>
         {failure && <p role="alert" className="text-destructive">{failure}</p>}
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" className="grow md:grow-0 md:px-8" aria-disabled={busy || preparing}>{busy ? 'Saving…' : 'Save'}</Button>
+          <Button type="submit" className="grow md:grow-0 md:px-8" aria-disabled={busy || preparing || preparingMore}>{busy ? 'Saving…' : 'Save'}</Button>
           <Button asChild variant="outline"><Link to={area.list}>Cancel</Link></Button>
         </div>
       </form>

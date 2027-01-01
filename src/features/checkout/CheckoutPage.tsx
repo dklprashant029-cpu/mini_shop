@@ -10,7 +10,7 @@ import { PriceTag } from '@/features/catalog/components/PriceTag'
 import { useProducts, WhenLoaded } from '@/features/catalog/products'
 import { parseMobile } from '@/features/seller/shops'
 import { useTitle } from '@/lib/use-title'
-import { explainPayment, newKey, onlinePayment, orderWithCash, startPayment, type Delivery } from './payment'
+import { explainPayment, newKey, onlinePayment, orderWithCash, PaymentError, startPayment, unanswered, type Delivery } from './payment'
 
 export function CheckoutPage({ onCart }: { onCart: () => void }) {
   useTitle('Review your order')
@@ -36,6 +36,7 @@ function Review({ onCart }: { onCart: () => void }) {
   const [missing, setMissing] = useState<Partial<Delivery>>({})
   /* The same order sent again keeps its key, so a lost answer can't turn into two orders */
   const sent = useRef({ order: '', key: '' })
+  const [unsure] = useState(() => unanswered.read() === 'cash')
   const total = lines.reduce((sum, l) => sum + l.product.price_paisa * l.quantity, 0)
   const short = lines.some((l) => l.quantity > l.product.stock)
 
@@ -70,17 +71,23 @@ function Review({ onCart }: { onCart: () => void }) {
     setProblem('')
     try {
       if (online) {
-        location.assign(await startPayment(lines, total, delivery))
+        const page = await startPayment(lines, total, delivery)
+        unanswered.set('online')
+        location.assign(page)
         return
       }
       const order = JSON.stringify([lines.map((l) => [l.product.id, l.quantity]), total, delivery])
       if (sent.current.order !== order) sent.current = { order, key: newKey() }
+      unanswered.set('cash')
       const id = await orderWithCash(lines, total, delivery, sent.current.key)
+      unanswered.done()
       go(`/orders/${id}`, { replace: true })
       toast('Order placed')
       clear()
       reload() /* the stock has just gone down */
     } catch (error) {
+      /* A refusal means nothing was ordered. Without an answer we can't tell */
+      if (error instanceof PaymentError && error.code !== 'offline' && error.code !== 'failed') unanswered.done()
       setProblem(explainPayment(error, !online))
       setBusy(false)
       reload() /* so the prices and stock below are today's */
@@ -97,6 +104,12 @@ function Review({ onCart }: { onCart: () => void }) {
   }
   return (
     <form onSubmit={submit} noValidate className="mt-6 grid gap-4">
+      {unsure && (
+        <div role="status" className="grid justify-items-start gap-2 rounded-lg border bg-warning/10 p-4">
+          <p className="font-semibold text-warning">Your last order may already be placed. We lost the connection before the answer came.</p>
+          <Button asChild variant="outline"><Link to="/orders">Check My orders first</Link></Button>
+        </div>
+      )}
       <Card className="gap-0 px-4 py-0">
         <ul>
           {lines.map(({ product, quantity }) => (
