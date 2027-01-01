@@ -1,7 +1,7 @@
 import { Heart, LayoutDashboard, Moon, ShoppingBag, Store, Sun, User } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
-import { toast, Toaster } from 'sonner'
+import { Toaster } from 'sonner'
 import { NotFoundPage } from '@/NotFoundPage'
 import { CatchProblems } from '@/components/CatchProblems'
 import { Footer } from '@/components/Footer'
@@ -15,6 +15,7 @@ import { ForgotPage } from '@/features/auth/ForgotPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { ResetPage } from '@/features/auth/ResetPage'
 import { SignupPage } from '@/features/auth/SignupPage'
+import { CartPage } from '@/features/cart/CartPage'
 import { CartSheet } from '@/features/cart/CartSheet'
 import { CartProvider, useCart } from '@/features/cart/cart'
 import { CataloguePage } from '@/features/catalog/CataloguePage'
@@ -57,11 +58,10 @@ export default function App() {
 }
 
 function Shell() {
-  const [cartOpen, setCartOpen] = useState(false)
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const main = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
-  const { count } = useCart()
+  const { count, open: cartOpen, openCart } = useCart()
   const { products } = useProducts()
   const saved = pick(products, useSaved().saved).length
   const { data: isAdmin = false } = useIsAdmin()
@@ -86,12 +86,6 @@ function Shell() {
     if (how !== 'POP') scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
   }, [pathname, how])
-
-  /* The message sits where the cart's title and Close button appear, so clear it first */
-  const openCart = () => {
-    toast.dismiss()
-    setCartOpen(true)
-  }
 
   const flip = () => {
     const next = !dark
@@ -141,6 +135,7 @@ function Shell() {
           <Route path="shop" element={<ShopPage />} />
           <Route path="product/:id" element={<ProductPage />} />
           <Route path="shops/:id" element={<SellerPage />} />
+          <Route path="cart" element={<CartPage />} />
           <Route path="saved" element={<SavedPage />} />
           <Route path="compare" element={<ComparePage />} />
           <Route path="login" element={<LoginPage />} />
@@ -177,7 +172,7 @@ function Shell() {
       </main>
       <Footer />
       <Nav className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" isAdmin={isAdmin} onCart={openCart} />
-      <CartSheet open={cartOpen} onOpenChange={setCartOpen} />
+      <CartSheet />
       <Toaster
         position="top-center"
         theme={dark ? 'dark' : 'light'}

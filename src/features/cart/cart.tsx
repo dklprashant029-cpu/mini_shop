@@ -12,6 +12,11 @@ type Cart = {
   setQuantity: (id: string, next: number) => void
   remove: (id: string) => void
   clear: () => void
+  /** The drawer. `added` is the product just put in, which it points out */
+  open: boolean
+  added: string | null
+  openCart: () => void
+  closeCart: () => void
 }
 
 const CartContext = createContext<Cart | null>(null)
@@ -47,6 +52,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     addEventListener('storage', follow)
     return () => removeEventListener('storage', follow)
   }, [])
+  const [drawer, setDrawer] = useState<{ open: boolean; added: string | null }>({ open: false, added: null })
+  const show = (added: string | null) => { toast.dismiss(); setDrawer({ open: true, added }) }
   const lines = Object.entries(quantities).flatMap(([id, quantity]) => {
     const product = products.find((p) => p.id === id)
     return product ? [{ product, quantity }] : []
@@ -66,11 +73,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return
     }
     setQuantity(id, had + quantity)
-    toast(quantity > 1 ? `${quantity} × ${product.name} added to cart` : `${product.name} added to cart`, { id })
+    show(id)
   }
   const remove = (id: string) => setQuantities(({ [id]: _, ...rest }) => rest)
   const clear = () => setQuantities({})
 
   const count = lines.reduce((n, l) => n + l.quantity, 0)
-  return <CartContext value={{ lines, count, add, setQuantity, remove, clear }}>{children}</CartContext>
+  return <CartContext value={{ lines, count, add, setQuantity, remove, clear, ...drawer, openCart: () => show(null), closeCart: () => setDrawer((d) => ({ ...d, open: false })) }}>{children}</CartContext>
 }

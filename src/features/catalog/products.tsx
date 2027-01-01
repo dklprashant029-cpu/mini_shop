@@ -101,11 +101,17 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 /** The products with these IDs, in that order. IDs no longer sold are skipped. */
 export const pick = (products: Product[], ids: string[]) => ids.flatMap((id) => products.find((p) => p.id === id) ?? [])
 
-/** Others of the same kind first, then ones for the same devices. Sold out ones come last. */
-export function alike(product: Product, products: Product[]) {
-  const score = (p: Product) => (p.stock > 0 ? 100 : 0) + (p.category && p.category === product.category ? 10 : 0) + p.works_with.filter((d) => product.works_with.includes(d)).length
-  return products.filter((p) => p.id !== product.id && score(p) % 100 > 0).sort((a, b) => score(b) - score(a))
+/** Others of the same category, sold out ones last. Other choices of the same product aren't suggestions. */
+export const alike = (product: Product, products: Product[]) =>
+  others(product, products).filter((p) => p.category && p.category === product.category).sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0))
+
+/** Things of another kind that work with the same devices, the best fit first. Only what can be bought now. */
+export function fits(product: Product, products: Product[]) {
+  const shared = (p: Product) => p.works_with.filter((d) => product.works_with.includes(d)).length
+  return others(product, products).filter((p) => p.stock > 0 && p.category !== product.category && shared(p) > 0).sort((a, b) => shared(b) - shared(a))
 }
+
+const others = (product: Product, products: Product[]) => products.filter((p) => p.id !== product.id && !(p.variant_group && p.variant_group === product.variant_group && p.shop_id === product.shop_id))
 
 /** Shows its children once the products are here, and says what is happening until then. */
 export function WhenLoaded({ children }: { children: ReactNode }) {

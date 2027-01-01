@@ -27,5 +27,7 @@ export const smaller = (path: string) => {
   const name = /^\/products\/([^/]+\.jpg)$/.exec(path)?.[1]
   return name ? `/products/small/${name} 600w, ${path} 1000w` : undefined
 }
+/** The small copy where there is one, for photos no bigger than a stamp. */
+export const thumb = (path: string) => path.replace(/^\/products\/([^/]+\.jpg)$/, '/products/small/$1')
 /** The width of a card's photo: half the screen on phones, then a third or a quarter. */
 export const cardSizes = '(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw'

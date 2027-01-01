@@ -1,5 +1,5 @@
 import { Banknote, ChevronRight, CircleCheck, PackageOpen, ShieldCheck, Undo2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { NotFoundPage } from '@/NotFoundPage'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,8 @@ import { SaveButton } from '@/features/saved/SaveButton'
 import { useSaved } from '@/features/saved/saved'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
+import { AddButton } from './components/AddButton'
+import { BuyBar } from './components/BuyBar'
 import { Gallery } from './components/Gallery'
 import { Price } from './components/Price'
 import { ProductRow } from './components/ProductRow'
@@ -22,7 +24,7 @@ import { StockBadge } from './components/StockBadge'
 import { Together } from './components/Together'
 import { specsOf, variantsOf } from './details'
 import { shopUrl } from './filters'
-import { alike, pick, useProducts, WhenLoaded } from './products'
+import { alike, fits, pick, useProducts, WhenLoaded } from './products'
 import { categories, devices, labelOf, returnPolicy } from './shop-data'
 import type { Product } from './types'
 
@@ -54,6 +56,7 @@ function Details({ product }: { product: Product }) {
   const { seen, look, compared } = useSaved()
   const { data: ratings } = useLoaded('ratings', fetchRatings)
   const [wanted, setWanted] = useState(1)
+  const buttons = useRef<HTMLDivElement>(null)
   const go = useNavigate()
   const choices = variantsOf(product, products)
   useTitle(product.name, product.description)
@@ -65,7 +68,8 @@ function Details({ product }: { product: Product }) {
   const amount = Math.min(wanted, Math.max(left, 1))
   const rating = ratings?.[product.id]
   const similar = alike(product, products).slice(0, 4)
-  const before = pick(products, seen).filter((p) => p.id !== product.id && !similar.includes(p))
+  const fitting = fits(product, products).filter((p) => !similar.includes(p)).slice(0, 4)
+  const before = pick(products, seen).filter((p) => p.id !== product.id && !similar.includes(p) && !fitting.includes(p))
 
   const addSome = () => { add(product.id, amount); setWanted(1) }
   /* Pressing it again after coming back doesn't order more than the number shown here */
@@ -102,8 +106,8 @@ function Details({ product }: { product: Product }) {
             </nav>
           )}
           {!full && <QuantityStepper value={amount} max={left} onChange={setWanted} />}
-          <div className="flex w-full flex-wrap gap-2">
-            <Button className="w-full md:w-auto md:px-8" disabled={full} onClick={addSome}>{product.stock < 1 ? 'Sold out' : 'Add to cart'}</Button>
+          <div ref={buttons} className="flex w-full flex-wrap gap-2">
+            <AddButton className="w-full md:w-auto md:px-8" disabled={full} onAdd={addSome}>{product.stock < 1 ? 'Sold out' : 'Add to cart'}</AddButton>
             {product.stock > 0 && savedAt === null && <Button variant="outline" className="grow md:grow-0 md:px-8" onClick={buyNow}>Buy now</Button>}
             <SaveButton product={product} words className="grow md:grow-0" />
             <CompareButton product={product} words className="grow md:grow-0" />
@@ -122,14 +126,20 @@ function Details({ product }: { product: Product }) {
       <Specs product={product} />
       <Together product={product} />
       <ProductRow title="You may also like" products={similar} ratings={ratings} />
+      <ProductRow title="Accessories for the same devices" products={fitting} ratings={ratings} />
       <ReviewsSection key={product.id} product={product.id} />
       <ProductRow title="Recently viewed" products={before} ratings={ratings} />
+      {!full && <BuyBar product={product} after={buttons} onAdd={addSome} />}
     </>
   )
 }
 
+/* A long list starts folded */
+const few = 8
+
 /** What the shop knows about the product. Empty details are left out. */
 function Specs({ product }: { product: Product }) {
+  const [all, setAll] = useState(false)
   const rows = [
     ['Brand', product.brand],
     ['Category', labelOf(categories, product.category)],
@@ -142,13 +152,14 @@ function Specs({ product }: { product: Product }) {
     <section aria-labelledby="details" className="mt-8 border-t pt-6">
       <h2 id="details" className="text-2xl lg:text-3xl">Details</h2>
       <dl className="mt-4 max-w-2xl">
-        {rows.map(([name, value], i) => (
+        {(all ? rows : rows.slice(0, few)).map(([name, value], i) => (
           <div key={i} className="grid grid-cols-[8rem_1fr] gap-4 border-b py-3 last:border-b-0">
             <dt className="text-muted-foreground wrap-anywhere">{name}</dt>
             <dd className="min-w-0 font-semibold wrap-anywhere">{value}</dd>
           </div>
         ))}
       </dl>
+      {rows.length > few && <Button variant="outline" aria-expanded={all} className="mt-2" onClick={() => setAll(!all)}>{all ? 'Show fewer details' : `Show all ${rows.length} details`}</Button>}
     </section>
   )
 }
