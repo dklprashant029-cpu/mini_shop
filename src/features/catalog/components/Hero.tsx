@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { smaller } from '../details'
 import { shopUrl } from '../filters'
 import { useProducts } from '../products'
 import { categories } from '../shop-data'
@@ -37,7 +38,7 @@ function Shown({ product, first }: { product?: ReturnType<typeof useProducts>['p
   if (!product) return <span className={`block aspect-square rounded-lg bg-muted lg:aspect-auto lg:min-h-40 ${size}`} />
   return (
     <Link to={`/product/${product.id}`} className={`group relative block aspect-square overflow-hidden rounded-lg bg-muted lg:aspect-auto lg:min-h-40 ${size}`}>
-      <img src={product.image_path} alt="" width={400} height={400} className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      <img src={product.image_path} srcSet={smaller(product.image_path)} sizes="(min-width: 1024px) 300px, 33vw" fetchPriority="high" alt="" width={400} height={400} className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
       <span className="absolute inset-x-2 bottom-2 hidden rounded-md bg-card px-3 py-2 text-sm md:block"><span className="block font-semibold">{product.name}</span><PriceTag paisa={product.price_paisa} /></span>
       <span className="sr-only md:hidden">{product.name}</span>
     </Link>

@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /admin
+Disallow: /sell/
+Disallow: /account
+Disallow: /orders
+Disallow: /checkout
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot
+Disallow: /reset
+Allow: /
+
+Sitemap: https://himalayatech-kappa.vercel.app/sitemap.xml

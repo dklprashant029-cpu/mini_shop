@@ -12,7 +12,9 @@ import { Promises } from './components/Promises'
 import { Said } from './components/Said'
 import { Section } from './components/Section'
 import { ShopBy } from './components/ShopBy'
+import { isDeal, percentOff } from './details'
 import { shopUrl } from './filters'
+import { usePopular } from './popular'
 import { pick, useProducts, WhenLoaded } from './products'
 
 /** The home page. Every part shows real products, prices and reviews, and disappears when there is nothing to show. */
@@ -35,17 +37,30 @@ function Parts() {
   const { data: ratings } = useLoaded('ratings', fetchRatings)
   const newest = [...products].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 8)
   const best = products.filter((p) => p.stock > 0 && (ratings?.[p.id]?.average ?? 0) >= 4).sort((a, b) => ratings![b.id].average - ratings![a.id].average || ratings![b.id].total - ratings![a.id].total)
+  const deals = products.filter((p) => isDeal(p) && p.stock > 0).sort((a, b) => percentOff(b) - percentOff(a))
+  const popular = usePopular()
+  const sellers = pick(products, popular.best)
+  const trending = pick(products, popular.trending).filter((p) => !sellers.slice(0, 4).includes(p))
   const brands = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort()
   if (products.length === 0) return <p className="mt-6">There is nothing in the shop right now. Please check back later.</p>
   return (
     <>
       <ShopBy />
+      {deals.length > 0 && (
+        <Section title="Price drops" more={deals.length > 4 ? { to: shopUrl({ deal: true }), label: `See all ${deals.length}` } : undefined}>
+          <ul aria-label="Price drops" className="grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4">
+            {deals.slice(0, 4).map((p) => <li key={p.id} className="min-w-0"><ProductCard product={p} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>)}
+          </ul>
+        </Section>
+      )}
+      <ProductRow title="Best sellers" products={sellers} ratings={ratings} />
       <Section title="New in the shop" more={{ to: '/shop', label: products.length > newest.length ? `See all ${products.length} products` : 'Search and filter' }}>
         <ul aria-label="Products" className="grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4">
           {newest.map((p) => <li key={p.id} className="min-w-0"><ProductCard product={p} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>)}
         </ul>
       </Section>
       <Picks />
+      <ProductRow title="Trending this month" products={trending} ratings={ratings} />
       {best.length > 1 && <ProductRow title="Highest rated by customers" products={best} ratings={ratings} />}
       {brands.length > 1 && (
         <Section title="Shop by brand">

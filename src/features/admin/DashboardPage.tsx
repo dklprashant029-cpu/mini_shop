@@ -34,6 +34,7 @@ export function DashboardPage() {
           <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/shops">Manage shops</Link></Button>
           <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/orders">Orders to send <WaitingCount count={ours} /></Link></Button>
           <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/payments">Seller payments</Link></Button>
+          <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/newsletter">Newsletter</Link></Button>
           <Button variant="outline" className="border-transparent text-foreground" onClick={() => setVersion((n) => n + 1)}>Refresh</Button>
         </div>
       </div>

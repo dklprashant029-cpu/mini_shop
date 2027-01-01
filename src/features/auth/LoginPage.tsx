@@ -9,7 +9,7 @@ import { Field } from '@/components/Field'
 import { ResendEmail } from './components/ResendEmail'
 
 export function LoginPage() {
-  const { user, loading } = useAuth()
+  const { user, who, loading } = useAuth()
   const { state } = useLocation()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
@@ -43,6 +43,7 @@ export function LoginPage() {
         <p>Sign in to your account. Anything in your cart stays there.</p>
       </div>
       {badLink && <p role="alert">That link has expired or was already used. To confirm your email, sign in and we can send a new one. To choose a new password, ask for a new link below.</p>}
+      {who && <p className="rounded-lg border bg-muted p-4">You have ordered on this device without an account. Signing in hides <Link to="/orders" className="text-brand underline underline-offset-4">those orders</Link> for good, so finish with them first.</p>}
       <form onSubmit={submit} className="grid gap-4">
         <Field label="Email" name="email" type="email" autoComplete="email" required />
         <Field label="Password" name="password" type="password" autoComplete="current-password" required />

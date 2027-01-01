@@ -8,6 +8,7 @@ import { Tick } from '@/components/Tick'
 import { Button } from '@/components/ui/button'
 import { photoUrl, useProducts } from '@/features/catalog/products'
 import { categories, devices } from '@/features/catalog/shop-data'
+import { specsOf } from '@/features/catalog/details'
 import type { Product } from '@/features/catalog/types'
 import { parseNpr } from '@/lib/money'
 import { useLoaded } from '@/lib/use-loaded'
@@ -28,7 +29,7 @@ export function ProductFormPage({ area = adminArea }: { area?: Area }) {
   return <ProductForm key={id ?? 'new'} product={product ?? null} area={area} />
 }
 
-type Problems = { name?: string; price?: string; stock?: string; photo?: string; alt?: string }
+type Problems = { name?: string; price?: string; was?: string; specs?: string; variant?: string; stock?: string; photo?: string; alt?: string }
 
 function ProductForm({ product, area }: { product: Product | null; area: Area }) {
   const { reload } = useProducts()
@@ -80,13 +81,21 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
     if (price === null) found.price = 'Write the price in rupees, for example 1299 or 1299.50.'
     else if (price < 1) found.price = 'The price must be more than zero.'
     else if (price > largest) found.price = 'That price is too high.'
+    const was = text('was') ? parseNpr(text('was')) : null
+    if (text('was') && was === null) found.was = 'Write the old price in rupees, or leave it empty.'
+    else if (was !== null && was > largest) found.was = 'That price is too high.'
+    else if (was !== null && price !== null && was <= price) found.was = 'The old price must be higher than the price now. Otherwise leave it empty.'
+    const specs = text('specs').replace(/\r\n/g, '\n').split('\n').map((l) => l.trim()).filter(Boolean)
+    const odd = specs.find((l) => specsOf({ specs: l }).length === 0)
+    if (odd) found.specs = `Write a name, a colon and a value on each line. This line doesn’t fit: “${odd}”.`
+    if (!text('group') !== !text('variant')) found.variant = 'Fill in both boxes, or leave both empty.'
     if (stock === null) found.stock = 'Write a whole number, 0 or more.'
     else if (stock > largest) found.stock = 'That number is too high.'
     if (!photo && !product) found.photo = problems.photo ?? 'Choose a photo of the product.'
     if (!text('alt')) found.alt = 'Describe the photo in a few words.'
     setProblems(found)
     setFailure('')
-    const first = (['photo', 'alt', 'name', 'price', 'stock'] as const).find((k) => found[k])
+    const first = (['photo', 'alt', 'name', 'price', 'was', 'stock', 'specs', 'variant'] as const).find((k) => found[k])
     if (first) {
       const field = form.elements.namedItem(first)
       if (field instanceof HTMLElement) field.focus()
@@ -99,7 +108,9 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
         name: text('name'),
         /* Forms send line breaks as \r\n; the database holds \n */
         description: text('description').replace(/\r\n/g, '\n'),
-        price_paisa: price!, stock: stock!,
+        price_paisa: price!, stock: stock!, was_paisa: was,
+        warranty: text('warranty'), specs: specs.join('\n'),
+        variant_group: text('group'), variant_name: text('variant'),
         image_alt: text('alt'),
         active: data.has('active'),
         category: text('category'),
@@ -137,6 +148,7 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
         <div className="grid items-start gap-6 md:grid-cols-2">
           <Field label="Price (NPR)" name="price" inputMode="decimal" autoComplete="off" defaultValue={product ? (product.price_paisa / 100).toFixed(2) : undefined} error={problems.price} />
           <Field label="Number in stock" name="stock" inputMode="numeric" autoComplete="off" defaultValue={product?.stock} error={problems.stock} hint="0 shows as sold out." />
+          <Field label="Price before (optional)" name="was" inputMode="decimal" autoComplete="off" defaultValue={product?.was_paisa ? (product.was_paisa / 100).toFixed(2) : undefined} error={problems.was} hint="Shown crossed out. Only a price you really charged." />
         </div>
         <div className="grid items-start gap-6 md:grid-cols-2">
           <SelectField label="Category" name="category" defaultValue={product?.category ?? ''}>
@@ -145,6 +157,15 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
           </SelectField>
           <Field label="Brand (optional)" name="brand" autoComplete="off" maxLength={60} defaultValue={product?.brand} />
         </div>
+        <LongField label="Specifications (optional)" name="specs" rows={5} maxLength={3000} defaultValue={product?.specs} error={problems.specs} hint="One on each line, for example “Battery: 5,000 mAh”. Use the same names for similar products, so customers can compare and filter them. Only what you’re sure of." />
+        <Field label="Warranty (optional)" name="warranty" autoComplete="off" maxLength={200} defaultValue={product?.warranty} hint="For example “1 year from the maker”. Customers will hold you to it." />
+        <fieldset className="min-w-0">
+          <legend>Choices, such as colours or sizes (optional)</legend>
+          <div className="mt-2 grid items-start gap-6 md:grid-cols-2">
+            <Field label="Group" name="group" autoComplete="off" maxLength={60} defaultValue={product?.variant_group} hint="The same words on each of them, for example “Mouse colour”." />
+            <Field label="This one is" name="variant" autoComplete="off" maxLength={40} defaultValue={product?.variant_name} error={problems.variant} hint="For example “Red”. Add each choice as its own product, with its own price and stock." />
+          </div>
+        </fieldset>
         <fieldset className="min-w-0">
           <legend>Works with</legend>
           <div className="grid md:grid-cols-2">

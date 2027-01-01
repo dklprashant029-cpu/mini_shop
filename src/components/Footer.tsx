@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { categories, returnPolicy, shopName } from '@/features/catalog/shop-data'
 import { shopUrl } from '@/features/catalog/filters'
+import { Newsletter } from '@/features/newsletter/Newsletter'
 import { useProducts } from '@/features/catalog/products'
 
 export function Footer() {
@@ -13,6 +14,7 @@ export function Footer() {
   ]
   return (
     <footer className="dark mt-12 bg-navy text-foreground">
+      <div className="mx-auto w-full max-w-7xl px-4"><Newsletter /></div>
       <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="grid content-start gap-3">
           <p className="flex items-center gap-2 text-lg font-extrabold tracking-tight"><img src="/favicon.svg" alt="" width={28} height={28} className="size-7" />{shopName}</p>

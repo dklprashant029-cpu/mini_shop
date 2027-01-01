@@ -84,7 +84,7 @@ export function explainPayment(error: unknown, cash = false) {
     case 'unavailable': return 'Something in your cart has just sold out or run low. Check your cart, then try again.'
     case 'too_small': return 'Khalti needs an order of more than NPR 10.'
     case 'address': return 'Check the name, mobile number, email and address, then try again.'
-    case 'too_many': return 'You already have 5 cash orders on the way. You can order again once one of them has arrived.'
+    case 'too_many': return 'There are already 5 cash orders on the way to you. You can order again once one of them has arrived.'
     case 'sign_in': return 'You’ve been signed out. Sign in again to go on.'
     case 'khalti': return 'We couldn’t reach Khalti, so nothing was paid. Please try again in a few minutes.'
     case 'not_ready': return cash ? 'The shop can’t take orders right now. Please try again later.' : 'Payments aren’t set up yet, so you can’t place an order.'

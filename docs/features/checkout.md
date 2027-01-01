@@ -38,6 +38,7 @@ This is how customers pay for now. Checkout asks for a name, mobile number, emai
 The order is placed and the stock taken at once, with the same price and stock checks as above.
 Each order carries a key from the browser, so sending it twice makes one order. An account can have 5 cash orders waiting.
 Each shop delivers its own items and keeps the cash. It marks them delivered, or cancels them, which puts them back in stock.
+Nobody needs an account. A guest gets a nameless Supabase user when the order is sent, and sees the order on that device only. Guests can't write reviews or open a shop. One mobile number can have 5 cash orders waiting.
 The customer can cancel too, from the order's page, until the shop marks it as sent. Parts already sent or delivered stay. The shop sees who cancelled.
 Khalti is offered as well when VITE_ONLINE_PAYMENT is on and KHALTI_SECRET_KEY is set.
 

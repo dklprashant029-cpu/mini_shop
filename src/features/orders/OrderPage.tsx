@@ -25,9 +25,9 @@ const meaning: Record<OrderStatus, string> = {
 
 export function OrderPage() {
   const { id = '' } = useParams()
-  const { user } = useAuth()
+  const { who } = useAuth()
   const { reload } = useProducts()
-  const { loading, failed, data, retry } = useLoaded(`${user?.id} ${id}`, () => fetchOrder(id))
+  const { loading, failed, data, retry } = useLoaded(`${who?.id} ${id}`, () => fetchOrder(id))
   /* The button is gone afterwards, so keyboard users continue from the top. The stock has just gone up */
   const cancelled = () => { toast('Order cancelled'); document.getElementById('main')?.focus(); retry(); reload() }
   const asked = () => { toast('Return request sent'); document.getElementById('main')?.focus(); retry() }

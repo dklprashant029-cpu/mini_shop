@@ -1,13 +1,12 @@
 import { Button } from '@/components/ui/button'
-import { PriceTag } from '@/features/catalog/components/PriceTag'
 import type { CartLine } from '../cart'
+import { Totals } from './Totals'
 
 /** The button appears once a step that handles onCheckout exists. */
 export function CartSummary({ items, offline, onCheckout }: { items: CartLine[]; offline?: boolean; onCheckout?: () => void }) {
-  const total = items.reduce((sum, l) => sum + l.product.price_paisa * l.quantity, 0)
   return (
     <div className="grid gap-2">
-      <p className="flex items-baseline justify-between gap-4 text-xl"><span>Estimated total</span><PriceTag paisa={total} /></p>
+      <Totals items={items} label="Estimated total" />
       {onCheckout ? (
         <>
           <Button disabled={offline} onClick={onCheckout}>Check out</Button>

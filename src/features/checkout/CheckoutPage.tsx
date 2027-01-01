@@ -4,9 +4,11 @@ import { toast } from 'sonner'
 import { Field, LongField } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { useAuth } from '@/features/auth/auth'
+import { beGuest, explain, useAuth } from '@/features/auth/auth'
 import { useCart } from '@/features/cart/cart'
+import { Totals } from '@/features/cart/components/Totals'
 import { PriceTag } from '@/features/catalog/components/PriceTag'
+import { smaller } from '@/features/catalog/details'
 import { useProducts, WhenLoaded } from '@/features/catalog/products'
 import { parseMobile } from '@/features/seller/shops'
 import { useTitle } from '@/lib/use-title'
@@ -26,7 +28,7 @@ const fields = ['recipient', 'phone', 'email', 'address'] as const
 
 function Review({ onCart }: { onCart: () => void }) {
   const { lines, clear } = useCart()
-  const { user } = useAuth()
+  const { user, who } = useAuth()
   const { reload, savedAt } = useProducts()
   const go = useNavigate()
   const offline = savedAt !== null
@@ -69,6 +71,10 @@ function Review({ onCart }: { onCart: () => void }) {
 
     setBusy(true)
     setProblem('')
+    if (!who) {
+      const error = await beGuest()
+      if (error) { setProblem(explain(error)); setBusy(false); return }
+    }
     try {
       if (online) {
         const page = await startPayment(lines, total, delivery)
@@ -113,7 +119,9 @@ function Review({ onCart }: { onCart: () => void }) {
       <Card className="gap-0 px-4 py-0">
         <ul>
           {lines.map(({ product, quantity }) => (
-            <li key={product.id} className="grid gap-1 border-b py-4">
+            <li key={product.id} className="flex gap-4 border-b py-4">
+              <img src={product.image_path} srcSet={smaller(product.image_path)} sizes="64px" alt="" width={64} height={64} className="size-16 shrink-0 rounded-md border object-cover" />
+              <div className="grid min-w-0 grow content-start gap-1">
               <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                 <h2 className="font-sans font-bold wrap-anywhere">{product.name}</h2>
                 <PriceTag paisa={product.price_paisa * quantity} />
@@ -122,10 +130,11 @@ function Review({ onCart }: { onCart: () => void }) {
               {quantity > product.stock && (
                 <p className="text-destructive">{product.stock < 1 ? 'Sold out. Remove it from your cart to go on.' : `Only ${product.stock} left. Lower the quantity in your cart to go on.`}</p>
               )}
+              </div>
             </li>
           ))}
         </ul>
-        <p className="flex flex-wrap items-baseline justify-between gap-x-4 py-4 text-xl"><span>Total</span><PriceTag paisa={total} /></p>
+        <div className="py-4"><Totals items={lines} label="Total" /></div>
       </Card>
       <Card className="grid gap-4 p-4 md:p-6">
         <div className="grid gap-1">

@@ -1,10 +1,11 @@
 import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { supabase } from '@/lib/supabase'
+import { allowsGuests, supabase } from '@/lib/supabase'
 
 export type User = { id: string; email: string }
 
-type Auth = { user: User | null; loading: boolean }
+/** `user` has an account. `who` is also set for a guest: a nameless user who has ordered without one, and can only see those orders. */
+type Auth = { user: User | null; who: User | null; loading: boolean }
 
 /* A link from an email comes back with its kind, or the reason it no longer works, after the #. Supabase clears it, so read it first */
 const arrived = new URLSearchParams(location.hash.slice(1))
@@ -30,13 +31,13 @@ export function useAuth() {
 
 /** Supabase keeps the session and refreshes it; this only follows who is signed in. */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [auth, setAuth] = useState<Auth>({ user: null, loading: !!supabase })
+  const [auth, setAuth] = useState<Auth>({ user: null, who: null, loading: !!supabase })
   useEffect(() => {
     if (!supabase) return
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      const user = session && { id: session.user.id, email: session.user.email ?? '' }
+      const who = session && { id: session.user.id, email: session.user.email ?? '' }
       /* It also fires when the tab is looked at again: keep the same user, so nothing repaints */
-      setAuth((was) => (!was.loading && was.user?.id === user?.id && was.user?.email === user?.email ? was : { user, loading: false }))
+      setAuth((was) => (!was.loading && was.who?.id === who?.id && was.who?.email === who?.email ? was : { user: session?.user.is_anonymous ? null : who, who, loading: false }))
     })
     return () => data.subscription.unsubscribe()
   }, [])
@@ -45,13 +46,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 /**
  * Wraps a private page. This only decides what to show: what a customer
- * can really read is enforced by the database's rules.
+ * can really read is enforced by the database's rules. `guests` lets in people without an account.
  */
-export function RequireLogin({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth()
+export function RequireLogin({ guests, children }: { guests?: boolean; children: ReactNode }) {
+  const { user, who, loading } = useAuth()
   const { pathname, search } = useLocation()
   if (loading) return <p role="status">Checking your account…</p>
-  return user ? children : <Navigate to="/login" replace state={{ from: pathname + search }} />
+  return (guests ? who : user) ? children : <Navigate to="/login" replace state={{ from: pathname + search }} />
+}
+
+/** Whether this shop takes orders without an account. Switched on in Supabase, so the page asks. */
+export const guestsAllowed = () => allowsGuests().catch(() => false)
+
+/** Gives this device a user without a name or email. Returns the error, if any. */
+export async function beGuest() {
+  return supabase ? (await supabase.auth.signInAnonymously()).error : {}
 }
 
 /** Turns an error into something a customer can act on, without saying whether an account exists. */

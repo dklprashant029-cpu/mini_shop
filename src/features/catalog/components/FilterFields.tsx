@@ -3,7 +3,8 @@ import { Field } from '@/components/Field'
 import { Tick } from '@/components/Tick'
 import type { Rating } from '@/features/reviews/reviews'
 import { formatNpr } from '@/lib/money'
-import { applyFilters, type Filters } from '../filters'
+import { isDeal } from '../details'
+import { applyFilters, specChoices, type Filters } from '../filters'
 import { categories, devices } from '../shop-data'
 import type { Product } from '../types'
 
@@ -11,12 +12,12 @@ const digits = (text: string) => { const found = text.replace(/\D/g, '').slice(0
 
 /** Every filter, for the panel that the Filter button opens. A group appears only when some product could match it. */
 export function FilterFields({ products, filters: f, ratings, rated, onChange }: { products: Product[]; filters: Filters; ratings?: Record<string, Rating>; rated: boolean; onChange: (next: Filters) => void }) {
-  const flip = (name: 'category' | 'brand' | 'device', id: string) =>
+  const flip = (name: 'category' | 'brand' | 'device' | 'spec', id: string) =>
     onChange({ ...f, [name]: f[name].includes(id) ? f[name].filter((x) => x !== id) : [...f[name], id] })
-  const ticks = (name: 'category' | 'brand' | 'device', options: { id: string; label: string }[]) =>
+  const ticks = (name: 'category' | 'brand' | 'device' | 'spec', options: { id: string; label: string }[]) =>
     options.map(({ id, label }) => (
       <Tick key={id} checked={f[name].includes(id)} onChange={() => flip(name, id)}>
-        {label} <span className="text-sm text-muted-foreground">({applyFilters(products, { ...f, [name]: [id] }, ratings).length})</span>
+        {label} <span className="text-sm text-muted-foreground">({applyFilters(products, { ...f, [name]: name === 'spec' ? [...f.spec.filter((s) => !s.startsWith(id.slice(0, id.indexOf(': ') + 2))), id] : [id] }, ratings).length})</span>
       </Tick>
     ))
 
@@ -28,6 +29,7 @@ export function FilterFields({ products, filters: f, ratings, rated, onChange }:
       {kinds.length > 0 && <Group title="Category">{ticks('category', kinds)}</Group>}
       {fits.length > 0 && <Group title="Works with">{ticks('device', fits)}</Group>}
       {brands.length > 0 && <Group title="Brand">{ticks('brand', brands)}</Group>}
+      {specChoices(products).map(({ name, values }) => <Group key={name} title={name}>{ticks('spec', values.map((v) => ({ id: `${name}: ${v}`, label: v })))}</Group>)}
       <Group title="Price in rupees">
         <PriceSlider products={products} filters={f} onChange={onChange} />
         <div className="grid grid-cols-2 gap-4 pt-2">
@@ -37,6 +39,7 @@ export function FilterFields({ products, filters: f, ratings, rated, onChange }:
       </Group>
       <Group title="More">
         <Tick checked={f.stock} onChange={() => onChange({ ...f, stock: !f.stock })}>In stock only</Tick>
+        {(f.deal || products.some(isDeal)) && <Tick checked={f.deal} onChange={() => onChange({ ...f, deal: !f.deal })}>Price drops only</Tick>}
         {(rated || f.stars) && <Tick checked={f.stars} onChange={() => onChange({ ...f, stars: !f.stars })}>4 stars and up</Tick>}
       </Group>
     </div>

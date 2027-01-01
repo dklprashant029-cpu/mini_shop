@@ -7,6 +7,7 @@ import { CatchProblems } from '@/components/CatchProblems'
 import { Footer } from '@/components/Footer'
 import { UpdateNotice } from '@/components/UpdateNotice'
 import { Button } from '@/components/ui/button'
+import { Menu } from '@/features/catalog/components/Menu'
 import { RequireAdmin, useIsAdmin } from '@/features/admin/admin'
 import { AccountPage } from '@/features/auth/AccountPage'
 import { AuthProvider, RequireLogin, resetLink, useAuth } from '@/features/auth/auth'
@@ -23,8 +24,10 @@ import { SellerPage } from '@/features/catalog/SellerPage'
 import { ShopPage } from '@/features/catalog/ShopPage'
 import { SearchBox } from '@/features/catalog/components/SearchBox'
 import { OfflineNotice } from '@/features/catalog/components/OfflineNotice'
+import { isDeal } from '@/features/catalog/details'
+import { CheckoutDoor } from '@/features/checkout/CheckoutDoor'
 import { pick, ProductsProvider, useProducts } from '@/features/catalog/products'
-import { categories, isSample, shopName } from '@/features/catalog/shop-data'
+import { categories, devices, isSample, shopName } from '@/features/catalog/shop-data'
 import { SavedProvider, useSaved } from '@/features/saved/saved'
 import { ComparePage } from '@/features/saved/ComparePage'
 import { SavedPage } from '@/features/saved/SavedPage'
@@ -40,6 +43,7 @@ const ProductFormPage = page(() => import('@/features/admin/ProductFormPage').th
 const OurOrdersPage = page(() => import('@/features/admin/OurOrdersPage').then((m) => m.OurOrdersPage))
 const SellerMoneyPage = page(() => import('@/features/admin/SellerMoneyPage').then((m) => m.SellerMoneyPage))
 const ShopsPage = page(() => import('@/features/admin/ShopsPage').then((m) => m.ShopsPage))
+const ReadersPage = page(() => import('@/features/newsletter/ReadersPage').then((m) => m.ReadersPage))
 const CheckoutPage = page(() => import('@/features/checkout/CheckoutPage').then((m) => m.CheckoutPage))
 const ReturnPage = page(() => import('@/features/checkout/ReturnPage').then((m) => m.ReturnPage))
 const SellerOrdersPage = page(() => import('@/features/seller/SellerOrdersPage').then((m) => m.SellerOrdersPage))
@@ -102,6 +106,7 @@ function Shell() {
       {isSample && (
         <p className="bg-navy px-4 py-2 text-center text-sm font-semibold text-on-navy">Sample shop: the products, prices and stock are examples. Nothing here is for sale.</p>
       )}
+      {browsing && <Promotion />}
       {/* Stays in view on desktop only: phones already have the bar at the bottom */}
       <header className="border-b bg-card lg:sticky lg:top-0 lg:z-40">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 lg:flex-nowrap">
@@ -130,6 +135,7 @@ function Shell() {
       <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-7xl grow px-4 py-4 outline-none lg:py-6">
         <CatchProblems key={pathname}>
         <Suspense fallback={<p role="status">Loading…</p>}>
+        <div className="animate-in duration-200 fade-in">
         <Routes>
           <Route index element={<CataloguePage />} />
           <Route path="shop" element={<ShopPage />} />
@@ -142,10 +148,10 @@ function Shell() {
           <Route path="forgot" element={<ForgotPage />} />
           <Route path="reset" element={<ResetPage />} />
           <Route path="account" element={<RequireLogin><AccountPage /></RequireLogin>} />
-          <Route path="checkout" element={<RequireLogin><CheckoutPage onCart={openCart} /></RequireLogin>} />
-          <Route path="checkout/return" element={<RequireLogin><ReturnPage /></RequireLogin>} />
-          <Route path="orders" element={<RequireLogin><OrdersPage /></RequireLogin>} />
-          <Route path="orders/:id" element={<RequireLogin><OrderPage /></RequireLogin>} />
+          <Route path="checkout" element={<CheckoutDoor><CheckoutPage onCart={openCart} /></CheckoutDoor>} />
+          <Route path="checkout/return" element={<RequireLogin guests><ReturnPage /></RequireLogin>} />
+          <Route path="orders" element={<RequireLogin guests><OrdersPage /></RequireLogin>} />
+          <Route path="orders/:id" element={<RequireLogin guests><OrderPage /></RequireLogin>} />
           <Route path="sell" element={<RequireLogin><SellPage /></RequireLogin>} />
           <Route path="sell/orders" element={<RequireLogin><SellerOrdersPage /></RequireLogin>} />
           <Route path="sell" element={<RequireLogin><RequireShop /></RequireLogin>}>
@@ -159,11 +165,13 @@ function Shell() {
             <Route path="shops" element={<ShopsPage />} />
             <Route path="orders" element={<OurOrdersPage />} />
             <Route path="payments" element={<SellerMoneyPage />} />
+            <Route path="newsletter" element={<ReadersPage />} />
             <Route path="new" element={<ProductFormPage />} />
             <Route path="product/:id" element={<ProductFormPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </div>
         </Suspense>
         </CatchProblems>
       </main>
@@ -179,12 +187,22 @@ function Shell() {
   )
 }
 
+/** Says so when prices have really come down. Nothing otherwise. */
+function Promotion() {
+  const { products } = useProducts()
+  const deals = products.filter((p) => isDeal(p) && p.stock > 0).length
+  if (deals === 0) return null
+  return <Link to={shopUrl({ deal: true })} className="flex min-h-11 items-center justify-center bg-primary px-4 text-center text-sm font-semibold text-primary-foreground underline-offset-4 hover:underline">{deals === 1 ? 'One price has' : `${deals} prices have`} come down. See what’s cheaper</Link>
+}
+
 /** Desktop only; phones have the same choices on the home page and under Filters. */
 function Categories() {
   const { products } = useProducts()
   const { pathname, search } = useLocation()
   const link = 'flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-muted aria-[current=page]:text-brand'
   const kinds = categories.filter((c) => products.some((p) => p.category === c.id))
+  const fits = devices.filter((d) => products.some((p) => p.works_with.includes(d.id)))
+  const brands = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort().slice(0, 12)
   if (kinds.length === 0) return null
   return (
     <nav aria-label="Categories" className="hidden border-b bg-card lg:block">
@@ -194,6 +212,8 @@ function Categories() {
         const to = shopUrl({ category: [c.id] })
         return <Link key={c.id} to={to} aria-current={to === `/shop${search}` ? 'page' : undefined} className={link}>{c.label}</Link>
       })}
+      {fits.length > 0 && <Menu label="Shop by device" className={link} links={fits.map((d) => ({ to: shopUrl({ device: [d.id] }), label: d.label, icon: d.icon }))} />}
+      {brands.length > 1 && <Menu label="Brands" className={link} links={brands.map((b) => ({ to: shopUrl({ brand: [b] }), label: b }))} />}
       </div>
     </nav>
   )

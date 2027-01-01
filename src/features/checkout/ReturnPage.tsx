@@ -26,11 +26,11 @@ const words: Record<OrderStatus, { title: string; text: string }> = {
  */
 export function ReturnPage() {
   const [query] = useSearchParams()
-  const { user } = useAuth()
+  const { who } = useAuth()
   const { reload } = useProducts()
   const { clear } = useCart()
   const id = query.get('purchase_order_id') ?? ''
-  const { loading, failed, data: status, retry } = useLoaded(`${user?.id} ${id}`, () => verifyPayment(id))
+  const { loading, failed, data: status, retry } = useLoaded(`${who?.id} ${id}`, () => verifyPayment(id))
   const says = status ? words[status] : { title: 'We can’t find that order', text: 'The link may be wrong, or the order was made with a different account.' }
   useTitle(loading || failed ? 'Checking your payment' : says.title)
 

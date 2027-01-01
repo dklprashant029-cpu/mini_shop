@@ -5,9 +5,10 @@ import { SelectField } from '@/components/Field'
 import { Tick } from '@/components/Tick'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/features/cart/cart'
-import { PriceTag } from '@/features/catalog/components/PriceTag'
+import { Price } from '@/features/catalog/components/Price'
 import { SoldBy } from '@/features/catalog/components/SoldBy'
 import { StockBadge } from '@/features/catalog/components/StockBadge'
+import { specOf, specsOf } from '@/features/catalog/details'
 import { pick, useProducts, WhenLoaded } from '@/features/catalog/products'
 import { categories, devices, labelOf } from '@/features/catalog/shop-data'
 import type { Product } from '@/features/catalog/types'
@@ -20,13 +21,18 @@ import { compareMost, useSaved } from './saved'
 /** `same` is compared to find the differences; `show` is what people see. An empty `same` means the shop doesn't know. */
 type Row = { name: string; same: (p: Product) => string; show?: (p: Product) => ReactNode }
 
-const rowsFor = (ratings?: Record<string, Rating>): Row[] => [
-  { name: 'Price', same: (p) => String(p.price_paisa), show: (p) => <PriceTag paisa={p.price_paisa} /> },
+/** Each specification that one of the products has, once. */
+const specNames = (list: Product[]) => [...new Map(list.flatMap((p) => specsOf(p).map(([name]) => [name.toLowerCase(), name] as const))).values()]
+
+const rowsFor = (list: Product[], ratings?: Record<string, Rating>): Row[] => [
+  { name: 'Price', same: (p) => String(p.price_paisa), show: (p) => <Price product={p} /> },
   { name: 'Availability', same: (p) => (p.stock < 1 ? 'Sold out' : 'In stock'), show: (p) => <StockBadge stock={p.stock} /> },
   { name: 'Customer rating', same: (p) => ratings?.[p.id]?.average.toFixed(1) ?? '', show: (p) => <RatingLine {...ratings![p.id]} /> },
   { name: 'Brand', same: (p) => p.brand },
   { name: 'Category', same: (p) => labelOf(categories, p.category) },
   { name: 'Works with', same: (p) => devices.filter((d) => p.works_with.includes(d.id)).map((d) => d.label).join(', ') },
+  ...specNames(list).map((name) => ({ name, same: (p: Product) => specOf(p, name) })),
+  { name: 'Warranty', same: (p) => p.warranty },
   { name: 'Sold by', same: (p) => p.shop_id ?? 'us', show: (p) => <SoldBy product={p} /> },
 ]
 
@@ -47,7 +53,7 @@ function Comparison() {
   const { data: ratings } = useLoaded('ratings', fetchRatings)
   const [only, setOnly] = useState(false)
   const list = pick(products, compared)
-  const known = rowsFor(ratings).filter((r) => list.some((p) => r.same(p)))
+  const known = rowsFor(list, ratings).filter((r) => list.some((p) => r.same(p)))
   const differs = (r: Row) => new Set(list.map(r.same)).size > 1
   const rows = only ? known.filter(differs) : known
   const cell = (r: Row, p: Product) => (r.same(p) ? r.show?.(p) ?? r.same(p) : <span className="text-muted-foreground">Not stated</span>)

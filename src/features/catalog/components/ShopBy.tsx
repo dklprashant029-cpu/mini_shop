@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { cardSizes, smaller } from '../details'
 import { shopUrl } from '../filters'
 import { useProducts } from '../products'
 import { categories, devices } from '../shop-data'
@@ -17,7 +18,7 @@ export function ShopBy() {
           <div className="grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4">
             {kinds.map(({ id, label, all }) => (
               <Link key={id} to={shopUrl({ category: [id] })} className="group overflow-hidden rounded-lg border bg-card shadow-card transition-shadow hover:shadow-lift">
-                <span className="block overflow-hidden bg-muted"><img src={all[all.length - 1].image_path} alt="" width={400} height={300} loading="lazy" className="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
+                <span className="block overflow-hidden bg-muted"><img src={all[all.length - 1].image_path} srcSet={smaller(all[all.length - 1].image_path)} sizes={cardSizes} alt="" width={400} height={300} loading="lazy" className="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
                 <span className="block p-3"><span className="block font-bold">{label}</span><span className="text-sm text-muted-foreground">{all.length} {all.length === 1 ? 'product' : 'products'}</span></span>
               </Link>
             ))}

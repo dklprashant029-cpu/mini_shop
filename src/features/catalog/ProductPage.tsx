@@ -1,4 +1,4 @@
-import { Banknote, ChevronRight, CircleCheck, PackageOpen, Undo2 } from 'lucide-react'
+import { Banknote, ChevronRight, CircleCheck, PackageOpen, ShieldCheck, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { NotFoundPage } from '@/NotFoundPage'
@@ -15,10 +15,12 @@ import { useSaved } from '@/features/saved/saved'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { Gallery } from './components/Gallery'
-import { PriceTag } from './components/PriceTag'
+import { Price } from './components/Price'
 import { ProductRow } from './components/ProductRow'
 import { SoldBy } from './components/SoldBy'
 import { StockBadge } from './components/StockBadge'
+import { Together } from './components/Together'
+import { specsOf, variantsOf } from './details'
 import { shopUrl } from './filters'
 import { alike, pick, useProducts, WhenLoaded } from './products'
 import { categories, devices, labelOf, returnPolicy } from './shop-data'
@@ -53,7 +55,8 @@ function Details({ product }: { product: Product }) {
   const { data: ratings } = useLoaded('ratings', fetchRatings)
   const [wanted, setWanted] = useState(1)
   const go = useNavigate()
-  useTitle(product.name)
+  const choices = variantsOf(product, products)
+  useTitle(product.name, product.description)
   useEffect(() => look(product.id), [product.id])
 
   const inCart = lines.find((l) => l.product.id === product.id)?.quantity ?? 0
@@ -86,10 +89,18 @@ function Details({ product }: { product: Product }) {
         <div className="flex min-w-0 flex-col items-start gap-4">
           <h1 className="text-2xl leading-tight wrap-anywhere lg:text-4xl">{product.name}</h1>
           {rating && <RatingLine {...rating} />}
-          <p className="text-2xl"><PriceTag paisa={product.price_paisa} /></p>
+          <p className="text-2xl"><Price product={product} /></p>
           <StockBadge stock={product.stock} />
           <SoldBy product={product} link />
           <p className="max-w-prose text-muted-foreground">{product.description}</p>
+          {choices.length > 1 && (
+            <nav aria-label="Choices" className="grid gap-2">
+              <p className="font-semibold">{product.variant_group}: {product.variant_name}</p>
+              <div className="flex flex-wrap gap-2">
+                {choices.map((p) => <Button key={p.id} asChild variant="outline" className="aria-[current=page]:border-brand aria-[current=page]:bg-brand/10 aria-[current=page]:text-brand"><Link to={`/product/${p.id}`} replace aria-current={p.id === product.id ? 'page' : undefined}>{p.variant_name}{p.stock < 1 && <span className="text-sm font-normal text-muted-foreground">sold out</span>}</Link></Button>)}
+              </div>
+            </nav>
+          )}
           {!full && <QuantityStepper value={amount} max={left} onChange={setWanted} />}
           <div className="flex w-full flex-wrap gap-2">
             <Button className="w-full md:w-auto md:px-8" disabled={full} onClick={addSome}>{product.stock < 1 ? 'Sold out' : 'Add to cart'}</Button>
@@ -103,11 +114,13 @@ function Details({ product }: { product: Product }) {
           </p>
           <ul className="grid w-full gap-2 rounded-lg border bg-muted p-4">
             {facts.map(({ icon: Icon, text }) => <li key={text} className="flex gap-3"><Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />{text}</li>)}
+            {product.warranty && <li className="flex gap-3"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" /><span className="min-w-0 wrap-anywhere">Warranty: {product.warranty}</span></li>}
           </ul>
           <Button variant="link" className="px-0" onClick={showReviews}>Read or write a review</Button>
         </div>
       </div>
       <Specs product={product} />
+      <Together product={product} />
       <ProductRow title="You may also like" products={similar} ratings={ratings} />
       <ReviewsSection key={product.id} product={product.id} />
       <ProductRow title="Recently viewed" products={before} ratings={ratings} />
@@ -121,15 +134,17 @@ function Specs({ product }: { product: Product }) {
     ['Brand', product.brand],
     ['Category', labelOf(categories, product.category)],
     ['Works with', product.works_with.map((d) => labelOf(devices, d)).filter(Boolean).join(', ')],
+    ...specsOf(product),
+    ['Warranty', product.warranty],
   ].filter(([, value]) => value)
   if (rows.length === 0) return null
   return (
     <section aria-labelledby="details" className="mt-8 border-t pt-6">
       <h2 id="details" className="text-2xl lg:text-3xl">Details</h2>
       <dl className="mt-4 max-w-2xl">
-        {rows.map(([name, value]) => (
-          <div key={name} className="grid grid-cols-[8rem_1fr] gap-4 border-b py-3 last:border-b-0">
-            <dt className="text-muted-foreground">{name}</dt>
+        {rows.map(([name, value], i) => (
+          <div key={i} className="grid grid-cols-[8rem_1fr] gap-4 border-b py-3 last:border-b-0">
+            <dt className="text-muted-foreground wrap-anywhere">{name}</dt>
             <dd className="min-w-0 font-semibold wrap-anywhere">{value}</dd>
           </div>
         ))}

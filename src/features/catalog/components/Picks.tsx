@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatNpr } from '@/lib/money'
+import { smaller } from '../details'
 import { shopUrl } from '../filters'
 import { useProducts } from '../products'
 import { categories } from '../shop-data'
@@ -27,7 +28,7 @@ export function Picks() {
             <span className="text-muted-foreground">{text}</span>
             <span className="mt-2 inline-flex items-center gap-2 font-semibold text-brand">See {all.length} products<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
           </span>
-          <img src={all[Math.floor(all.length / 2)].image_path} alt="" width={200} height={200} loading="lazy" className="w-2/5 object-cover" />
+          <img src={all[Math.floor(all.length / 2)].image_path} srcSet={smaller(all[Math.floor(all.length / 2)].image_path)} sizes="(min-width: 768px) 20vw, 40vw" alt="" width={200} height={200} loading="lazy" className="w-2/5 object-cover" />
         </Link>
       ))}
     </div>

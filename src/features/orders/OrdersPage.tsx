@@ -1,17 +1,24 @@
 import { Link } from 'react-router'
+import { AskFirst } from '@/components/AskFirst'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Waiting } from '@/features/admin/admin'
 import { useAuth } from '@/features/auth/auth'
+import { useCart } from '@/features/cart/cart'
 import { PriceTag } from '@/features/catalog/components/PriceTag'
+import { unanswered } from '@/features/checkout/payment'
+import { useSaved } from '@/features/saved/saved'
+import { supabase } from '@/lib/supabase'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { OrderStatusBadge } from './components/OrderStatusBadge'
 import { fetchOrders, onTheWay, orderDate, orderNumber, type Order } from './orders'
 
 export function OrdersPage() {
-  const { user } = useAuth()
-  const { data, failed, retry } = useLoaded(user?.id ?? '', fetchOrders)
+  const { user, who } = useAuth()
+  const { data, failed, retry } = useLoaded(who?.id ?? '', fetchOrders)
+  const { clear } = useCart()
+  const { forget } = useSaved()
   useTitle('My orders')
   return (
     <>
@@ -29,8 +36,19 @@ export function OrdersPage() {
             </ul>
           )}
       </div>
+      {who && !user && (
+        <div className="mt-8 grid justify-items-start gap-4 border-t pt-6">
+          <p className="max-w-prose text-muted-foreground">You ordered without an account, so these orders can only be seen on this device. Signing in or clearing the browser’s data hides them for good.</p>
+          <AskFirst outline button="Forget me on this device" title="Forget your orders here?" text="Your orders will still be delivered, but you won’t be able to see, cancel or return them here any more. Your cart and saved products are emptied too." yes="Yes, forget me" no="Keep them" act={leave} onDone={() => { clear(); forget(); unanswered.done() }} />
+        </div>
+      )}
     </>
   )
+}
+
+async function leave() {
+  const error = supabase ? (await supabase.auth.signOut({ scope: 'local' })).error : null
+  if (error) throw error
 }
 
 const answer = { asked: 'waiting for the shop', accepted: 'accepted', refused: 'not accepted', returned: 'done' }

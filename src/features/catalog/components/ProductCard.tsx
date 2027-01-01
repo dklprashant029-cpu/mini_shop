@@ -7,7 +7,9 @@ import type { Rating } from '@/features/reviews/reviews'
 import { CompareButton } from '@/features/saved/CompareButton'
 import { SaveButton } from '@/features/saved/SaveButton'
 import type { Product } from '../types'
-import { PriceTag } from './PriceTag'
+import { cardSizes, smaller } from '../details'
+import { Price } from './Price'
+import { QuickView } from './QuickView'
 import { SoldBy } from './SoldBy'
 import { StockBadge } from './StockBadge'
 
@@ -16,7 +18,7 @@ export function ProductCard({ product, rating, row, onAdd }: { product: Product;
   return (
     <Card className={cn('group relative h-full gap-0 overflow-hidden p-0 transition-shadow duration-200 hover:shadow-lift has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand', row && 'flex-row items-stretch')}>
       <div className={cn('shrink-0 overflow-hidden bg-muted', row && 'w-28 md:w-52')}>
-        <img src={product.image_path} alt={product.image_alt} width={400} height={300} loading="lazy" className={cn('aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105', row && 'aspect-auto h-full max-h-52')} />
+        <img src={product.image_path} srcSet={smaller(product.image_path)} sizes={cardSizes} alt={product.image_alt} width={400} height={300} loading="lazy" className={cn('aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105', row && 'aspect-auto h-full max-h-52')} />
       </div>
       <div className="flex min-w-0 grow flex-col gap-2 p-3 md:p-4">
         {product.brand && <p className="text-sm font-semibold text-brand wrap-anywhere">{product.brand}</p>}
@@ -27,7 +29,7 @@ export function ProductCard({ product, rating, row, onAdd }: { product: Product;
         <SoldBy product={product} />
         <div className={cn('mt-auto grid gap-2 pt-1', row && 'md:flex md:items-center md:justify-between')}>
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 md:justify-start md:gap-x-3">
-            <span className="text-lg"><PriceTag paisa={product.price_paisa} /></span>
+            <span className="text-lg"><Price product={product} /></span>
             <StockBadge stock={product.stock} />
           </div>
           {onAdd && (
@@ -40,6 +42,7 @@ export function ProductCard({ product, rating, row, onAdd }: { product: Product;
       <SaveButton product={product} className="absolute top-2 right-2" />
       {/* Phones have little room on the photo; there it is on the product's own page */}
       <CompareButton product={product} className="absolute top-2 left-2 hidden md:inline-flex" />
+      {onAdd && <QuickView product={product} rating={rating} onAdd={onAdd} className="absolute top-2 left-15 hidden md:inline-flex" />}
     </Card>
   )
 }
