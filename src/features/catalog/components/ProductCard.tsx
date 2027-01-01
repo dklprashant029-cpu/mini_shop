@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card'
 import { cn } from 'cn'
 import { RatingLine } from '@/features/reviews/components/Stars'
 import type { Rating } from '@/features/reviews/reviews'
+import { CompareButton } from '@/features/saved/CompareButton'
 import { SaveButton } from '@/features/saved/SaveButton'
 import type { Product } from '../types'
 import { PriceTag } from './PriceTag'
@@ -37,6 +38,8 @@ export function ProductCard({ product, rating, row, onAdd }: { product: Product;
         </div>
       </div>
       <SaveButton product={product} className="absolute top-2 right-2" />
+      {/* Phones have little room on the photo; there it is on the product's own page */}
+      <CompareButton product={product} className="absolute top-2 left-2 hidden md:inline-flex" />
     </Card>
   )
 }

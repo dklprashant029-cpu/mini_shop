@@ -8,7 +8,7 @@ export function Footer() {
   const kinds = categories.filter((c) => products.some((p) => p.category === c.id))
   const groups = [
     { title: 'Shop', links: [['/shop', 'All products'], ...kinds.map((c) => [shopUrl({ category: [c.id] }), c.label])] },
-    { title: 'You', links: [['/orders', 'Your orders'], ['/saved', 'Saved products'], ['/account', 'Your account']] },
+    { title: 'You', links: [['/orders', 'Your orders'], ['/saved', 'Saved products'], ['/compare', 'Compare products'], ['/account', 'Your account']] },
     { title: 'Sell', links: [['/sell', 'Open your shop']] },
   ]
   return (

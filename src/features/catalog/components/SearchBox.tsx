@@ -1,6 +1,7 @@
-import { Search } from 'lucide-react'
+import { History, Search } from 'lucide-react'
 import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useSaved } from '@/features/saved/saved'
 import { matches, shopUrl, wordsOf } from '../filters'
 import { useProducts } from '../products'
 import { categories } from '../shop-data'
@@ -11,6 +12,7 @@ export function SearchBox({ className = '' }: { className?: string }) {
   const { products } = useProducts()
   const { pathname } = useLocation()
   const [query] = useSearchParams()
+  const { searches, searched: remember, clearSearches } = useSaved()
   const go = useNavigate()
   const id = useId()
   /* On the Shop page the box shows what was searched for; elsewhere it starts empty */
@@ -24,7 +26,10 @@ export function SearchBox({ className = '' }: { className?: string }) {
   const words = wordsOf(text)
   const found = words.length === 0 ? [] : products.map((p) => ({ p, score: matches(p, words) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score)
   const kinds = words.length === 0 ? [] : categories.filter((c) => products.some((p) => p.category === c.id) && words.every((w) => c.label.toLowerCase().includes(w)))
+  /* Before anything is typed: the last searches on this device */
+  const past = words.length === 0 && text.trim() === '' ? searches : []
   const options: { to: string; show: ReactNode }[] = [
+    ...past.map((q) => ({ to: shopUrl({ q }), show: <><History className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="min-w-0 wrap-anywhere">{q}</span></> })),
     ...kinds.map((c) => ({ to: shopUrl({ category: [c.id] }), show: <><c.icon className="size-5 shrink-0 text-brand" aria-hidden="true" /><span>All in <strong>{c.label}</strong></span></> })),
     ...found.slice(0, 5).map(({ p }) => ({
       to: `/product/${p.id}`,
@@ -35,10 +40,10 @@ export function SearchBox({ className = '' }: { className?: string }) {
     })),
     ...(found.length > 5 ? [{ to: shopUrl({ q: text.trim() }), show: <span className="font-semibold text-brand">See all {found.length} results</span> }] : []),
   ]
-  const showing = open && words.length > 0
+  const showing = open && (words.length > 0 || past.length > 0)
 
   const visit = (to: string) => { setOpen(false); setAt(-1); go(to) }
-  const submit = (e: FormEvent) => { e.preventDefault(); visit(showing && options[at] ? options[at].to : shopUrl({ q: text.trim() })) }
+  const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim() && !(showing && options[at])) remember(text.trim().slice(0, 80)); visit(showing && options[at] ? options[at].to : shopUrl({ q: text.trim() })) }
   const keys = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && showing) { e.preventDefault(); setOpen(false); setAt(-1) }
     if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || options.length === 0) return
@@ -67,6 +72,7 @@ export function SearchBox({ className = '' }: { className?: string }) {
               onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => visit(to)}>{show}</div>
           ))}
         </div>
+        {past.length > 0 && <button type="button" className="min-h-11 w-full border-t px-3 text-left text-sm font-semibold text-brand hover:bg-muted" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={clearSearches}>Clear recent searches</button>}
         {options.length === 0 && <p className="p-4 text-muted-foreground">No products match “{text.trim()}”.</p>}
       </div>
     </form>

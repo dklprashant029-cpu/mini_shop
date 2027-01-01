@@ -90,6 +90,18 @@
   :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 }
 
+/* One of two sliders lying on top of each other: only the handles take the pointer */
+@utility range {
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  &::-webkit-slider-thumb { appearance: none; pointer-events: auto; cursor: grab; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--card); background: var(--primary); box-shadow: 0 0 0 1px var(--input); }
+  &::-moz-range-thumb { pointer-events: auto; cursor: grab; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--card); background: var(--primary); box-shadow: 0 0 0 1px var(--input); }
+  &:focus-visible { outline: none; }
+  &:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--brand); outline-offset: 2px; }
+  &:focus-visible::-moz-range-thumb { outline: 3px solid var(--brand); outline-offset: 2px; }
+}
+
 /* Sections rise a little as they come into view. Browsers without scroll timelines just show them */
 @utility reveal {
   @media (prefers-reduced-motion: no-preference) {

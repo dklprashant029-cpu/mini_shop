@@ -111,7 +111,16 @@ export function alike(product: Product, products: Product[]) {
 export function WhenLoaded({ children }: { children: ReactNode }) {
   const { status, busy, retry } = useProducts()
   if (status === 'ready') return children
-  if (status === 'loading') return <p role="status" className="mt-6">Loading products…</p>
+  if (status === 'loading') return (
+    <div className="mt-6">
+      <p role="status">Loading products…</p>
+      <div aria-hidden="true" className="mt-4 grid grid-cols-2 gap-2 motion-safe:animate-pulse md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+          <div key={n} className="overflow-hidden rounded-lg border bg-card"><div className="aspect-4/3 bg-muted" /><div className="grid gap-3 p-4"><div className="h-4 w-3/4 rounded-md bg-muted" /><div className="h-4 w-1/2 rounded-md bg-muted" /><div className="h-11 rounded-md bg-muted" /></div></div>
+        ))}
+      </div>
+    </div>
+  )
   return (
     <div className="mt-6 grid justify-items-start gap-4">
       <p role="alert">We couldn’t load the products. Check your internet connection, then try again.</p>

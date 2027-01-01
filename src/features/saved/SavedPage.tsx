@@ -29,7 +29,7 @@ export function SavedPage() {
         ) : (
           <>
             <p className="mt-2 text-muted-foreground">Kept on this device until you sign out.</p>
-            <ul aria-label="Saved products" className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <ul aria-label="Saved products" className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
               {list.map((p) => <li key={p.id} className="min-w-0"><ProductCard product={p} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>)}
             </ul>
           </>

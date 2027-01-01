@@ -1,4 +1,4 @@
-import { LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react'
+import { LayoutGrid, List, Scale, SlidersHorizontal, X } from 'lucide-react'
 import { startTransition, useId, useOptimistic, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -6,6 +6,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useCart } from '@/features/cart/cart'
 import { fetchRatings } from '@/features/reviews/reviews'
+import { useSaved } from '@/features/saved/saved'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { FilterFields } from './components/FilterFields'
@@ -33,6 +34,7 @@ function Results({ filters }: { filters: Filters }) {
   const { products } = useProducts()
   const { add } = useCart()
   const { data: ratings } = useLoaded('ratings', fetchRatings)
+  const { compared } = useSaved()
   const go = useNavigate()
   const sortId = useId()
   const status = useRef<HTMLParagraphElement>(null)
@@ -46,7 +48,7 @@ function Results({ filters }: { filters: Filters }) {
   const drop = (next: Filters) => { change(next); status.current?.focus({ preventScroll: true }) }
   const clear = () => drop({ ...noFilters, sort: f.sort, list: f.list })
   const count = `${found.length} ${found.length === 1 ? 'product' : 'products'}`
-  const fields = <FilterFields products={products} filters={f} rated={!!ratings && Object.keys(ratings).length > 0} onChange={change} />
+  const fields = <FilterFields products={products} filters={f} ratings={ratings} rated={!!ratings && Object.keys(ratings).length > 0} onChange={change} />
 
   if (products.length === 0) return <p className="mt-6">There is nothing in the shop right now. Please check back later.</p>
   return (
@@ -68,6 +70,7 @@ function Results({ filters }: { filters: Filters }) {
           </SheetContent>
         </Sheet>
         <p ref={status} role="status" tabIndex={-1} className="mr-auto font-bold outline-none">{count}</p>
+        {compared.length > 0 && <Button asChild variant="outline"><Link to="/compare"><Scale aria-hidden="true" />Compare ({compared.length})</Link></Button>}
         <div role="group" aria-label="Layout" className="flex rounded-md border bg-card">
           <Button variant="ghost" size="icon" className="aria-pressed:bg-muted aria-pressed:text-brand" aria-label="Grid" aria-pressed={!f.list} onClick={() => change({ ...f, list: false })}><LayoutGrid aria-hidden="true" /></Button>
           <Button variant="ghost" size="icon" className="aria-pressed:bg-muted aria-pressed:text-brand" aria-label="List" aria-pressed={f.list} onClick={() => change({ ...f, list: true })}><List aria-hidden="true" /></Button>

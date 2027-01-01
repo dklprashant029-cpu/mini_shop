@@ -1,18 +1,13 @@
 import { Heart, LayoutDashboard, Moon, ShoppingBag, Store, Sun, User } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { toast, Toaster } from 'sonner'
 import { NotFoundPage } from '@/NotFoundPage'
+import { CatchProblems } from '@/components/CatchProblems'
 import { Footer } from '@/components/Footer'
 import { UpdateNotice } from '@/components/UpdateNotice'
 import { Button } from '@/components/ui/button'
-import { AdminPage } from '@/features/admin/AdminPage'
 import { RequireAdmin, useIsAdmin } from '@/features/admin/admin'
-import { DashboardPage } from '@/features/admin/DashboardPage'
-import { ProductFormPage } from '@/features/admin/ProductFormPage'
-import { OurOrdersPage } from '@/features/admin/OurOrdersPage'
-import { SellerMoneyPage } from '@/features/admin/SellerMoneyPage'
-import { ShopsPage } from '@/features/admin/ShopsPage'
 import { AccountPage } from '@/features/auth/AccountPage'
 import { AuthProvider, RequireLogin, resetLink, useAuth } from '@/features/auth/auth'
 import { ForgotPage } from '@/features/auth/ForgotPage'
@@ -30,16 +25,28 @@ import { SearchBox } from '@/features/catalog/components/SearchBox'
 import { OfflineNotice } from '@/features/catalog/components/OfflineNotice'
 import { pick, ProductsProvider, useProducts } from '@/features/catalog/products'
 import { categories, isSample, shopName } from '@/features/catalog/shop-data'
-import { CheckoutPage } from '@/features/checkout/CheckoutPage'
-import { ReturnPage } from '@/features/checkout/ReturnPage'
-import { RequireShop, SellerProductForm, SellerProducts } from '@/features/seller/RequireShop'
-import { SellerOrdersPage } from '@/features/seller/SellerOrdersPage'
 import { SavedProvider, useSaved } from '@/features/saved/saved'
+import { ComparePage } from '@/features/saved/ComparePage'
 import { SavedPage } from '@/features/saved/SavedPage'
-import { SellPage } from '@/features/seller/SellPage'
 import { useWaiting, WaitingCount, WaitingProvider } from '@/features/seller/waiting'
 import { OrderPage } from '@/features/orders/OrderPage'
 import { OrdersPage } from '@/features/orders/OrdersPage'
+
+/* Most visitors only shop, so the screens for selling, managing and paying are downloaded when they are opened */
+const page = <P extends object>(load: () => Promise<ComponentType<P>>) => lazy(() => load().then((found) => ({ default: found })))
+const AdminPage = page(() => import('@/features/admin/AdminPage').then((m) => m.AdminPage))
+const DashboardPage = page(() => import('@/features/admin/DashboardPage').then((m) => m.DashboardPage))
+const ProductFormPage = page(() => import('@/features/admin/ProductFormPage').then((m) => m.ProductFormPage))
+const OurOrdersPage = page(() => import('@/features/admin/OurOrdersPage').then((m) => m.OurOrdersPage))
+const SellerMoneyPage = page(() => import('@/features/admin/SellerMoneyPage').then((m) => m.SellerMoneyPage))
+const ShopsPage = page(() => import('@/features/admin/ShopsPage').then((m) => m.ShopsPage))
+const CheckoutPage = page(() => import('@/features/checkout/CheckoutPage').then((m) => m.CheckoutPage))
+const ReturnPage = page(() => import('@/features/checkout/ReturnPage').then((m) => m.ReturnPage))
+const SellerOrdersPage = page(() => import('@/features/seller/SellerOrdersPage').then((m) => m.SellerOrdersPage))
+const SellPage = page(() => import('@/features/seller/SellPage').then((m) => m.SellPage))
+const RequireShop = page(() => import('@/features/seller/RequireShop').then((m) => m.RequireShop))
+const SellerProductForm = page(() => import('@/features/seller/RequireShop').then((m) => m.SellerProductForm))
+const SellerProducts = page(() => import('@/features/seller/RequireShop').then((m) => m.SellerProducts))
 
 export default function App() {
   return <AuthProvider><ProductsProvider><CartProvider><SavedProvider><WaitingProvider><Shell /></WaitingProvider></SavedProvider></CartProvider></ProductsProvider></AuthProvider>
@@ -121,12 +128,15 @@ function Shell() {
       <UpdateNotice safe={count === 0 && !cartOpen && pathname === '/'} />
       <OfflineNotice />
       <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-7xl grow px-4 py-4 outline-none lg:py-6">
+        <CatchProblems key={pathname}>
+        <Suspense fallback={<p role="status">Loading…</p>}>
         <Routes>
           <Route index element={<CataloguePage />} />
           <Route path="shop" element={<ShopPage />} />
           <Route path="product/:id" element={<ProductPage />} />
           <Route path="shops/:id" element={<SellerPage />} />
           <Route path="saved" element={<SavedPage />} />
+          <Route path="compare" element={<ComparePage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignupPage />} />
           <Route path="forgot" element={<ForgotPage />} />
@@ -154,6 +164,8 @@ function Shell() {
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
+        </CatchProblems>
       </main>
       <Footer />
       <Nav className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" isAdmin={isAdmin} onCart={openCart} />

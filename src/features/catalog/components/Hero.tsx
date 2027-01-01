@@ -15,7 +15,7 @@ export function Hero() {
   return (
     <section className="dark grid items-center gap-8 overflow-hidden rounded-lg bg-navy p-6 text-foreground md:p-10 lg:grid-cols-2 lg:p-12">
       <div className="grid animate-in gap-4 duration-500 fade-in slide-in-from-bottom-4">
-        <h1 className="text-4xl leading-tight md:text-5xl md:leading-tight">Everyday tech, <span className="text-brand">priced in rupees.</span></h1>
+        <h1 className="text-4xl leading-tight md:text-5xl md:leading-tight">Everyday tech, <span className="block text-brand">priced in rupees.</span></h1>
         <p className="max-w-md text-muted-foreground lg:text-lg">Phone and laptop accessories with clear prices and stock you can see. Pay when it arrives.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <Button asChild className="md:px-6"><Link to="/shop">Shop all products<ArrowRight aria-hidden="true" /></Link></Button>

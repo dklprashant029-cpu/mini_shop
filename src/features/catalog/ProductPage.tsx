@@ -9,6 +9,7 @@ import { onlinePayment } from '@/features/checkout/payment'
 import { RatingLine } from '@/features/reviews/components/Stars'
 import { fetchRatings } from '@/features/reviews/reviews'
 import { ReviewsSection } from '@/features/reviews/ReviewsSection'
+import { CompareButton } from '@/features/saved/CompareButton'
 import { SaveButton } from '@/features/saved/SaveButton'
 import { useSaved } from '@/features/saved/saved'
 import { useLoaded } from '@/lib/use-loaded'
@@ -48,7 +49,7 @@ const facts = [
 function Details({ product }: { product: Product }) {
   const { add, lines, setQuantity } = useCart()
   const { products, savedAt } = useProducts()
-  const { seen, look } = useSaved()
+  const { seen, look, compared } = useSaved()
   const { data: ratings } = useLoaded('ratings', fetchRatings)
   const [wanted, setWanted] = useState(1)
   const go = useNavigate()
@@ -94,7 +95,9 @@ function Details({ product }: { product: Product }) {
             <Button className="w-full md:w-auto md:px-8" disabled={full} onClick={addSome}>{product.stock < 1 ? 'Sold out' : 'Add to cart'}</Button>
             {product.stock > 0 && savedAt === null && <Button variant="outline" className="grow md:grow-0 md:px-8" onClick={buyNow}>Buy now</Button>}
             <SaveButton product={product} words className="grow md:grow-0" />
+            <CompareButton product={product} words className="grow md:grow-0" />
           </div>
+          {compared.length > 1 && <Link to="/compare" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">See {compared.length} products side by side</Link>}
           <p role="status" className="text-muted-foreground">
             {inCart > 0 && (full ? `All ${product.stock} we have are in your cart.` : `${inCart} in your cart.`)}
           </p>
