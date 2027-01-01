@@ -6,7 +6,7 @@ import { call, db, wait } from './shops'
  * seller only their own items, with the delivery details of the people who bought them.
  */
 
-export type SoldOrder = { id: string; created_at: string; recipient: string; phone: string; address: string; email: string; needs_review: boolean; /** Paid in cash on delivery */ cash: boolean; state: OrderItem['state']; items: OrderItem[] }
+export type SoldOrder = { id: string; created_at: string; recipient: string; phone: string; address: string; email: string; needs_review: boolean; /** Paid in cash on delivery */ cash: boolean; state: OrderItem['state']; by_customer: boolean; items: OrderItem[] }
 export type Payout = { id: string; paisa: number; note: string; created_at: string }
 /** `sales_paisa` was paid online, to the owner. `cash_paisa` was collected by the seller */
 export type Money = { sales_paisa: number; cash_paisa: number; commission_paisa: number; sent_paisa: number; owed_paisa: number; payouts: Payout[] }

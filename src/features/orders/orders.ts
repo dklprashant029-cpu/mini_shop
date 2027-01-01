@@ -11,7 +11,7 @@ export type OrderStatus = 'pending' | 'paid' | 'failed' | 'placed' | 'delivered'
 export const isCash = ({ status }: { status: OrderStatus }) => status === 'placed' || status === 'delivered' || status === 'cancelled'
 
 /** The name and price are the ones saved at the time of purchase, not today's. */
-export type OrderItem = { id: string; product_name: string; unit_price_paisa: number; quantity: number; /** Used for cash orders: each shop finishes its own items */ state: 'open' | 'delivered' | 'cancelled' }
+export type OrderItem = { id: string; product_name: string; unit_price_paisa: number; quantity: number; /** Used for cash orders: each shop finishes its own items */ state: 'open' | 'delivered' | 'cancelled'; /** Cancelled by the customer, not by the shop */ by_customer: boolean }
 
 export type Order = {
   id: string
@@ -31,7 +31,7 @@ function orders() {
   if (!supabase) throw new Error('Supabase is not set up')
   return supabase
     .from('orders')
-    .select('id, total_paisa, status, transaction_id, created_at, recipient, phone, email, address, order_items(id, product_name, unit_price_paisa, quantity, state)')
+    .select('id, total_paisa, status, transaction_id, created_at, recipient, phone, email, address, order_items(id, product_name, unit_price_paisa, quantity, state, by_customer)')
     .order('product_name', { referencedTable: 'order_items' })
     .abortSignal(AbortSignal.timeout(15000))
 }
