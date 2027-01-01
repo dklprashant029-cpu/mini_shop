@@ -57,6 +57,7 @@ export async function saveReview(product: string, { name, rating, comment }: Pic
   if (!error.code) throw new ReviewError('We couldn’t reach the shop. Check your internet connection, then try again.')
   if (error.code === '42501' || error.code === 'PGRST301') throw new ReviewError('Please sign in again, then save your review.')
   if (error.message === 'unavailable') throw new ReviewError('This product isn’t in the shop any more, so it can’t be reviewed.')
+  if (error.message === 'own_product') throw new ReviewError('This is your own product, so you can’t review it.')
   throw new ReviewError('Your review couldn’t be saved. Please try again.')
 }
 

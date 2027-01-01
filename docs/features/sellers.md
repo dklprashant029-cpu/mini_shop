@@ -6,11 +6,11 @@ Let people open their own shop on the site, like Daraz. Built in four steps: ope
 
 ## Screens
 
-`/sell` for the seller and `/admin/shops` for admins
+`/sell`, `/sell/products` and its forms for the seller, and `/admin/shops` for admins
 
 ## Data used
 
-The shops table, save_shop and decide_shop
+The shops table, save_shop and decide_shop, and products.shop_id
 
 ## Rules
 
@@ -25,4 +25,7 @@ Approved shops will list products without asking. Commission is 0% for now.
 - [ ] The form and the list fit without sideways scrolling at 360px and on desktop.
 - [ ] A customer cannot read, change or approve someone else's shop.
 - [ ] A refused seller sees the reason and can send the shop again.
+- [ ] A seller cannot see another shop's hidden products, or change any product or photo that isn't theirs.
+- [ ] Suspending a shop hides its products and stops them being bought.
+- [ ] A seller cannot review their own product.
 - [ ] An approved seller cannot change the shop's name.

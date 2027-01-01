@@ -13,6 +13,7 @@
 | My orders | /orders | Signed-in users, their own orders only |
 | Order or receipt | /orders/:id | The customer who made it |
 | Open a shop | /sell | Signed-in users, their own shop only |
+| A seller's products | /sell/products, /sell/new and /sell/product/:id | Owners of an approved shop, their own products only |
 | Admin dashboard | /admin/dashboard | Admins |
 | Approve or suspend shops | /admin/shops | Admins |
 | Admin product list | /admin | Admins |
@@ -63,7 +64,7 @@ Store money as whole paisa (100 paisa = NPR 1).
 
 | Table | Columns |
 | --- | --- |
-| products | id, name, description, price_paisa, stock, image_path, image_alt, active |
+| products | id, name, description, price_paisa, stock, image_path, image_alt, active, category, brand, works_with, shop_id (empty for our own) |
 | profiles | id (Auth user ID), role (customer or admin) |
 | orders | id, user_id, total_paisa, status, pidx (unique), transaction_id (unique), needs_review, created_at |
 | reviews | id, product_id, user_id, name, rating (1 to 5), comment, verified, created_at |
@@ -80,7 +81,8 @@ Enable Row Level Security (RLS) on every table.
 These rules decide which rows a user can read or change.
 
 - Everyone can read active products.
-- Only admins can add, edit or delete products and upload to the product-images bucket.
+- Admins can add, edit or delete any product and photo. Sellers with an approved shop can do so only with their own, and their photos go in a folder named after the shop's ID.
+- A suspended shop's products can't be seen or bought.
 - Allow public reads of shop photos only.
 - Create customer profiles automatically on signup with a database trigger.
 - Users can read their own profile but cannot change roles.

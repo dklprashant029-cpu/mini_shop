@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { Field, LongField } from '@/components/Field'
 import { Button } from '@/components/ui/button'
@@ -37,7 +38,7 @@ export function SellPage() {
 
 const news: Record<Shop['status'], ReactNode> = {
   pending: 'We’re checking your shop. Come back to this page to see the answer. You can still change the details below.',
-  approved: 'Your shop is approved. Adding your products is coming soon.',
+  approved: 'Your shop is open. Customers can buy the products you add.',
   refused: 'We couldn’t approve your shop yet. Change the details below and send it again.',
   suspended: 'Your shop is closed for now.',
 }
@@ -48,6 +49,7 @@ function Progress({ shop }: { shop: Shop }) {
       <h2 className="text-2xl wrap-anywhere">{shop.name}</h2>
       <ShopStatus status={shop.status} />
       <p>{news[shop.status]}</p>
+      {shop.status === 'approved' && <Button asChild><Link to="/sell/products">My products</Link></Button>}
       {shop.reason && <p className="whitespace-pre-line wrap-anywhere"><strong>Reason:</strong> {shop.reason}</p>}
     </Card>
   )

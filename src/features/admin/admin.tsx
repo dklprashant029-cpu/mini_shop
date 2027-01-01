@@ -54,33 +54,41 @@ export function Waiting({ what, failed, retry }: { what: string; failed: boolean
   )
 }
 
-/** Every product, hidden ones too. Here image_path stays as it is stored. */
-export async function fetchAll() {
-  const { data, error } = await shop().from('products').select('*').order('name').abortSignal(AbortSignal.timeout(15000)).returns<Product[]>()
+/** Where the product screens are being used: by an admin for every product, or by a seller for one shop. */
+export type Area = { base: string; list: string; title: string; shop?: string }
+export const adminArea: Area = { base: '/admin', list: '/admin', title: 'Manage products' }
+
+/** Every product, or every one of a shop's, hidden ones too. Here image_path stays as it is stored. */
+export async function fetchAll(seller?: string) {
+  const all = shop().from('products').select('*')
+  const { data, error } = await (seller ? all.eq('shop_id', seller) : all).order('name').abortSignal(AbortSignal.timeout(15000)).returns<Product[]>()
   if (error) throw error
   return data.map(complete)
 }
 
-export async function fetchOne(id: string) {
-  const { data, error } = await shop().from('products').select('*').eq('id', id).abortSignal(AbortSignal.timeout(15000)).maybeSingle<Product>()
+export async function fetchOne(id: string, seller?: string) {
+  const one = shop().from('products').select('*').eq('id', id)
+  const { data, error } = await (seller ? one.eq('shop_id', seller) : one).abortSignal(AbortSignal.timeout(15000)).maybeSingle<Product>()
   if (error?.code === '22P02') return null /* the address doesn't hold a real ID */
   if (error) throw error
   return data && complete(data)
 }
 
-export type Details = Omit<Product, 'id' | 'image_path' | 'created_at'>
+export type Details = Omit<Product, 'id' | 'image_path' | 'created_at' | 'shop_id'>
 
-/** Its message is written for the shop's owner. */
+/** Its message is written for the admin or seller. */
 export class SaveError extends Error {}
 
 /** Adds a product, or saves only what changed, so an old form can't undo a newer stock number. */
-export async function saveProduct(was: Product | null, details: Details, photo: Blob | null) {
+export async function saveProduct(was: Product | null, details: Details, photo: Blob | null, seller?: string) {
   const change: Partial<Product> = was
     ? Object.fromEntries(Object.entries(details).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(was[k as keyof Details])))
-    : { ...details }
+    : { ...details, ...(seller && { shop_id: seller }) }
+  /* A shop's photos are in its own folder, also when an admin changes one */
+  const owner = was ? was.shop_id : seller
   const photos = shop().storage.from('product-images')
   if (photo) {
-    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
+    const path = `${owner ? `${owner}/` : ''}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
     const { error } = await photos.upload(path, photo, { contentType: 'image/jpeg', cacheControl: '31536000' })
     if (error) {
       console.warn('Photo was not uploaded:', error)

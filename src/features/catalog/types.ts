@@ -14,7 +14,9 @@ export type Product = {
   /** Ids from `devices` in shop-data.ts */
   works_with: string[]
   created_at: string
+  /** The seller's shop, or null for HimalayaTech Hub's own products */
+  shop_id: string | null
 }
 
 /** Fills in the newer details, for a catalogue saved on a phone before they existed. */
-export const complete = (p: Partial<Product>) => ({ category: '', brand: '', works_with: [], created_at: '', ...p }) as Product
+export const complete = (p: Partial<Product>) => ({ category: '', brand: '', works_with: [], created_at: '', shop_id: null, ...p }) as Product

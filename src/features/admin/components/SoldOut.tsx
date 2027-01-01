@@ -6,13 +6,13 @@ import type { Product } from '@/features/catalog/types'
 import { SaveError, saveStock } from '../admin'
 
 /** `was` is the stock before it was marked sold out on this page, so a mis-tap can be undone. */
-export function SoldOut({ product, was, onSaved }: { product: Product; was?: number; onSaved: (stock: number) => void }) {
+export function SoldOut({ product, base, was, onSaved }: { product: Product; base: string; was?: number; onSaved: (stock: number) => void }) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const { id, name, stock } = product
 
   if (stock < 1 && !was) {
-    return <Button asChild variant="outline" className="justify-self-start"><Link to={`/admin/product/${id}`} aria-label={`Add stock: ${name}`}>Add stock</Link></Button>
+    return <Button asChild variant="outline" className="justify-self-start"><Link to={`${base}/product/${id}`} aria-label={`Add stock: ${name}`}>Add stock</Link></Button>
   }
   const save = async () => {
     if (busy) return

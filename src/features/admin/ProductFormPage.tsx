@@ -12,24 +12,24 @@ import type { Product } from '@/features/catalog/types'
 import { parseNpr } from '@/lib/money'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
-import { fetchOne, SaveError, saveProduct, Waiting } from './admin'
+import { adminArea, fetchOne, SaveError, saveProduct, Waiting, type Area } from './admin'
 import { photoTypes, preparePhoto } from './photo'
 
 /** The largest whole number the database column holds. */
 const largest = 2147483647
 
-/** Adds a product at /admin/new, and edits one at /admin/product/:id. */
-export function ProductFormPage() {
+/** Adds a product at /admin/new, and edits one at /admin/product/:id. Sellers have the same under /sell. */
+export function ProductFormPage({ area = adminArea }: { area?: Area }) {
   const { id } = useParams()
-  const { data: product, loading, failed, retry } = useLoaded(id ?? 'new', async () => (id ? fetchOne(id) : null))
+  const { data: product, loading, failed, retry } = useLoaded(id ?? 'new', async () => (id ? fetchOne(id, area.shop) : null))
   if (loading || failed) return <Waiting what="the product" failed={failed} retry={retry} />
   if (id && !product) return <NotFoundPage />
-  return <ProductForm key={id ?? 'new'} product={product ?? null} />
+  return <ProductForm key={id ?? 'new'} product={product ?? null} area={area} />
 }
 
 type Problems = { name?: string; price?: string; stock?: string; photo?: string; alt?: string }
 
-function ProductForm({ product }: { product: Product | null }) {
+function ProductForm({ product, area }: { product: Product | null; area: Area }) {
   const { reload } = useProducts()
   const navigate = useNavigate()
   const open = useRef(true)
@@ -102,10 +102,10 @@ function ProductForm({ product }: { product: Product | null }) {
         category: text('category'),
         brand: text('brand'),
         works_with: devices.map((d) => d.id).filter((id) => data.getAll('works_with').includes(id)),
-      }, photo?.blob ?? null)
+      }, photo?.blob ?? null, area.shop)
       reload()
       toast(`${text('name')} saved`)
-      if (open.current) navigate('/admin')
+      if (open.current) navigate(area.list)
     } catch (error) {
       if (!(error instanceof SaveError)) console.warn(error)
       setFailure(error instanceof SaveError ? error.message : 'Something went wrong. Please try again.')
@@ -116,8 +116,8 @@ function ProductForm({ product }: { product: Product | null }) {
   const picture = photo?.url ?? (product && photoUrl(product.image_path))
   return (
     <div className="mx-auto max-w-xl">
-      <Link to="/admin" className="inline-flex min-h-11 items-center gap-2 text-brand underline-offset-4 hover:underline">
-        <ArrowLeft className="size-4" aria-hidden="true" />Manage products
+      <Link to={area.list} className="inline-flex min-h-11 items-center gap-2 text-brand underline-offset-4 hover:underline">
+        <ArrowLeft className="size-4" aria-hidden="true" />{area.title}
       </Link>
       <h1 className="mt-2 text-3xl leading-tight wrap-anywhere lg:text-5xl">{product ? `Edit ${product.name}` : 'Add a product'}</h1>
       <form onSubmit={submit} noValidate className="mt-6 grid gap-6">
@@ -127,9 +127,9 @@ function ProductForm({ product }: { product: Product | null }) {
             hint="JPG, PNG or WebP. The shop shows the middle of it, a little wider than it is tall." />
           {preparing && <p role="status">Preparing the photo…</p>}
         </div>
-        <Field label="What the photo shows" name="alt" defaultValue={product?.image_alt} error={problems.alt} hint="Read aloud to people who can’t see it, for example “White earbuds in an open case”." />
-        <Field label="Name" name="name" autoComplete="off" defaultValue={product?.name} error={problems.name} />
-        <LongField label="Description" name="description" rows={4} defaultValue={product?.description} />
+        <Field label="What the photo shows" name="alt" maxLength={300} defaultValue={product?.image_alt} error={problems.alt} hint="Read aloud to people who can’t see it, for example “White earbuds in an open case”." />
+        <Field label="Name" name="name" autoComplete="off" maxLength={120} defaultValue={product?.name} error={problems.name} />
+        <LongField label="Description" name="description" rows={4} maxLength={5000} defaultValue={product?.description} />
         <div className="grid items-start gap-6 md:grid-cols-2">
           <Field label="Price (NPR)" name="price" inputMode="decimal" autoComplete="off" defaultValue={product ? (product.price_paisa / 100).toFixed(2) : undefined} error={problems.price} />
           <Field label="Number in stock" name="stock" inputMode="numeric" autoComplete="off" defaultValue={product?.stock} error={problems.stock} hint="0 shows as sold out." />
@@ -155,7 +155,7 @@ function ProductForm({ product }: { product: Product | null }) {
         {failure && <p role="alert" className="text-destructive">{failure}</p>}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" className="grow md:grow-0 md:px-8" aria-disabled={busy || preparing}>{busy ? 'Saving…' : 'Save'}</Button>
-          <Button asChild variant="outline"><Link to="/admin">Cancel</Link></Button>
+          <Button asChild variant="outline"><Link to={area.list}>Cancel</Link></Button>
         </div>
       </form>
     </div>

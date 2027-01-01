@@ -26,6 +26,7 @@ import { ProductsProvider, useProducts } from '@/features/catalog/products'
 import { categories, isSample, shopName } from '@/features/catalog/shop-data'
 import { CheckoutPage } from '@/features/checkout/CheckoutPage'
 import { ReturnPage } from '@/features/checkout/ReturnPage'
+import { RequireShop, SellerProductForm, SellerProducts } from '@/features/seller/RequireShop'
 import { SellPage } from '@/features/seller/SellPage'
 import { OrderPage } from '@/features/orders/OrderPage'
 import { OrdersPage } from '@/features/orders/OrdersPage'
@@ -105,6 +106,11 @@ function Shell() {
           <Route path="orders" element={<RequireLogin><OrdersPage /></RequireLogin>} />
           <Route path="orders/:id" element={<RequireLogin><OrderPage /></RequireLogin>} />
           <Route path="sell" element={<RequireLogin><SellPage /></RequireLogin>} />
+          <Route path="sell" element={<RequireLogin><RequireShop /></RequireLogin>}>
+            <Route path="products" element={<SellerProducts />} />
+            <Route path="new" element={<SellerProductForm />} />
+            <Route path="product/:id" element={<SellerProductForm />} />
+          </Route>
           <Route path="admin" element={<RequireLogin><RequireAdmin /></RequireLogin>}>
             <Route index element={<AdminPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
