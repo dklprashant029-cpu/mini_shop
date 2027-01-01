@@ -66,7 +66,7 @@ const pwa = VitePWA({
     skipWaiting: true,
     clientsClaim: true,
     globPatterns: ['**/*.{html,js,css,svg,png,jpg,woff2}'],
-    globIgnores: ['**/products/more/**'], /* large second photos: not worth every visitor's data */
+    globIgnores: ['**/products/more/**', '**/products/small/*-[2-5].jpg'], /* second photos: not worth every visitor's data */
     navigateFallback: '/index.html',
     navigateFallbackDenylist: [/^\/api\//],
     runtimeCaching: [{

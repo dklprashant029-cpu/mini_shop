@@ -28,3 +28,9 @@ These have more photos in public/products/more/, all of the same item. Where the
 | wireless-headphones*.jpg (cropped) | Marilia Castelli | [1](https://unsplash.com/photos/Fbyi0A1e13U), [2](https://unsplash.com/photos/oI12I5ZrBbo), [3](https://unsplash.com/photos/fJrj9fK3uPE) |
 | backlit-keyboard*.jpg (cropped) | Michelle Ding | [1](https://unsplash.com/photos/50uD7HzOLW8), [2](https://unsplash.com/photos/sfKigQv7viY), [3](https://unsplash.com/photos/c7yBhz9XTIs) |
 | usb-desk-microphone*.jpg (cropped) | James Jeremy Beckers | [1](https://unsplash.com/photos/-SHpB3ruTQc), [2](https://unsplash.com/photos/S7LjPdDlB4s) |
+
+The first twelve products also have more photos there. They are close-ups from the pictures in the first table, except these other shots of the same item by the same photographer:
+
+- bluetooth-party-speaker-2.jpg and -3.jpg: Habib Dadkhah, [2](https://unsplash.com/photos/S0B-pmGjdVA), [3](https://unsplash.com/photos/6HDoRL0Y_-w). Both show the JBL logo.
+- laptop-sleeve-15-6-2.jpg and -3.jpg: Fauzan Fathullah, [photo](https://unsplash.com/photos/a-black-leather-case-ZjWTjyBiiVA)
+- usb-hub-7-port-2.jpg: Barry A, [photo](https://unsplash.com/photos/b1UEh_5dKLY)
