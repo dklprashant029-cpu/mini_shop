@@ -1,6 +1,6 @@
 import { Heart, LayoutDashboard, Moon, ShoppingBag, Store, Sun, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { Link, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { toast, Toaster } from 'sonner'
 import { NotFoundPage } from '@/NotFoundPage'
 import { UpdateNotice } from '@/components/UpdateNotice'
@@ -13,8 +13,10 @@ import { OurOrdersPage } from '@/features/admin/OurOrdersPage'
 import { SellerMoneyPage } from '@/features/admin/SellerMoneyPage'
 import { ShopsPage } from '@/features/admin/ShopsPage'
 import { AccountPage } from '@/features/auth/AccountPage'
-import { AuthProvider, RequireLogin, useAuth } from '@/features/auth/auth'
+import { AuthProvider, RequireLogin, resetLink, useAuth } from '@/features/auth/auth'
+import { ForgotPage } from '@/features/auth/ForgotPage'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { ResetPage } from '@/features/auth/ResetPage'
 import { SignupPage } from '@/features/auth/SignupPage'
 import { CartSheet } from '@/features/cart/CartSheet'
 import { CartProvider, useCart } from '@/features/cart/cart'
@@ -52,6 +54,15 @@ function Shell() {
   const saved = pick(products, useSaved().saved).length
   const { data: isAdmin = false } = useIsAdmin()
   const how = useNavigationType()
+  const { user } = useAuth()
+  const go = useNavigate()
+  /* A reset link opens the account page, or the home page. Once Supabase has read it, go on to the new password */
+  const resetting = useRef(resetLink)
+  useEffect(() => {
+    if (!resetting.current || !user) return
+    resetting.current = false
+    go('/reset', { replace: true })
+  }, [user, go])
   const last = useRef(pathname)
   /* Finding products has no place on the sign-in, checkout and admin pages of a small screen */
   const browsing = pathname === '/' || pathname === '/shop' || pathname.startsWith('/product/') || pathname.startsWith('/shops/')
@@ -117,6 +128,8 @@ function Shell() {
           <Route path="saved" element={<SavedPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignupPage />} />
+          <Route path="forgot" element={<ForgotPage />} />
+          <Route path="reset" element={<ResetPage />} />
           <Route path="account" element={<RequireLogin><AccountPage /></RequireLogin>} />
           <Route path="checkout" element={<RequireLogin><CheckoutPage onCart={openCart} /></RequireLogin>} />
           <Route path="checkout/return" element={<RequireLogin><ReturnPage /></RequireLogin>} />
@@ -197,7 +210,7 @@ function Nav({ className, isAdmin, onCart }: { className: string; isAdmin: boole
   const { user } = useAuth()
   const { shop, ours } = useWaiting()
   const { pathname, state } = useLocation()
-  const signingIn = pathname === '/login' || pathname === '/signup'
+  const signingIn = pathname === '/login' || pathname === '/signup' || pathname === '/forgot'
   const item = 'flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-sm lg:min-h-11 lg:flex-none lg:flex-row lg:gap-2 lg:rounded-md lg:px-4 lg:font-semibold hover:underline underline-offset-4 aria-[current=page]:font-bold aria-[current=page]:text-brand lg:aria-[current=page]:bg-card lg:aria-[current=page]:shadow-xs'
   const badge = 'absolute -top-2 left-3 lg:static'
   return (

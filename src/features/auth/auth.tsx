@@ -6,8 +6,19 @@ export type User = { id: string; email: string }
 
 type Auth = { user: User | null; loading: boolean }
 
-/* A confirmation link that no longer works comes back with its reason after the #. Supabase clears it, so read it first */
-export const badLink = new URLSearchParams(location.hash.slice(1)).has('error_code')
+/* A link from an email comes back with its kind, or the reason it no longer works, after the #. Supabase clears it, so read it first */
+const arrived = new URLSearchParams(location.hash.slice(1))
+export const badLink = arrived.has('error_code')
+export const resetLink = !badLink && arrived.get('type') === 'recovery'
+
+const RESET = 'shop-reset'
+let used = false
+/** Whether this tab was opened from a "forgot password" link. Kept for the tab, so a refresh doesn't waste the link. */
+export const recovery = {
+  active: () => { try { return !used && (resetLink || sessionStorage.getItem(RESET) === 'yes') } catch { return !used && resetLink } },
+  done: () => { used = true; try { sessionStorage.removeItem(RESET) } catch { /* storage can be unavailable */ } },
+}
+if (resetLink) try { sessionStorage.setItem(RESET, 'yes') } catch { /* storage can be unavailable */ }
 
 const AuthContext = createContext<Auth | null>(null)
 
@@ -49,14 +60,18 @@ export function explain(error: { code?: string; name?: string }): string {
     case 'invalid_credentials': return 'That email and password don’t match. Check both and try again.'
     case 'email_not_confirmed': return 'Please confirm your email first, using the link we sent you.'
     case 'weak_password': return 'That password is too easy to guess. Try a longer one.'
+    case 'same_password': return 'That’s the password you already have. Choose a different one.'
+    case 'session_not_found':
+    case 'reauthentication_needed': return 'Your link has run out. Ask for a new one, then try again.'
     case 'email_address_invalid': return 'That email address doesn’t look right. Check it and try again.'
     case 'email_address_not_authorized': return 'This shop can’t send emails to that address yet, so it can’t open an account for it.'
     case 'over_email_send_rate_limit': return 'We’ve sent too many emails just now. Please try again in an hour.'
     case 'over_request_rate_limit': return 'Too many tries. Wait a few minutes, then try again.'
   }
+  if (error.name === 'AuthSessionMissingError') return 'Your link has run out. Ask for a new one, then try again.'
   if (error.name === 'AuthRetryableFetchError') return 'We couldn’t reach the shop. Check your internet connection, then try again.'
   return 'Something went wrong. Please try again.'
 }
 
-/** Where confirmation links bring people back to. Must be allowed in Supabase: Authentication, URL Configuration. */
+/** Where links in emails bring people back to. Must be allowed in Supabase: Authentication, URL Configuration. */
 export const confirmUrl = () => `${location.origin}/account`

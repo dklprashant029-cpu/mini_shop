@@ -9,7 +9,7 @@ import { useSaved } from '@/features/saved/saved'
 import { useWaiting, WaitingCount } from '@/features/seller/waiting'
 import { supabase } from '@/lib/supabase'
 import { useTitle } from '@/lib/use-title'
-import { explain, useAuth } from './auth'
+import { explain, recovery, useAuth } from './auth'
 
 export function AccountPage() {
   const { user } = useAuth()
@@ -28,7 +28,7 @@ export function AccountPage() {
     /* Only this browser; other devices stay signed in */
     const { error } = await supabase.auth.signOut({ scope: 'local' })
     if (error) { setProblem(explain(error)); setBusy(false) }
-    else { clear(); forget(); unanswered.done() } /* someone else may use this browser next */
+    else { clear(); forget(); unanswered.done(); recovery.done() } /* someone else may use this browser next */
   }
 
   return (

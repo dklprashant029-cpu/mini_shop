@@ -42,13 +42,14 @@ export function LoginPage() {
         <h1 className="text-3xl leading-tight lg:text-5xl">Welcome back</h1>
         <p>Sign in to your account. Anything in your cart stays there.</p>
       </div>
-      {badLink && <p role="alert">That confirmation link has expired or was already used. Try signing in; if you still need to confirm your email, we can send a new link.</p>}
+      {badLink && <p role="alert">That link has expired or was already used. To confirm your email, sign in and we can send a new one. To choose a new password, ask for a new link below.</p>}
       <form onSubmit={submit} className="grid gap-4">
         <Field label="Email" name="email" type="email" autoComplete="email" required />
         <Field label="Password" name="password" type="password" autoComplete="current-password" required />
         {problem && <p role="alert" className="text-destructive">{problem}</p>}
         <Button type="submit" aria-disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
       </form>
+      <p><Link to="/forgot" state={state} className="inline-flex min-h-11 items-center text-brand underline underline-offset-4">Forgot your password?</Link></p>
       {unconfirmed && <ResendEmail email={unconfirmed} />}
       <p>New here? <Link to="/signup" state={state} className="inline-flex min-h-11 items-center px-1 text-brand underline underline-offset-4">Create an account</Link></p>
     </Card>
