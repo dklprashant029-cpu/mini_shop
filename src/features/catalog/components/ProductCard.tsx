@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card'
 import { cn } from 'cn'
 import { RatingLine } from '@/features/reviews/components/Stars'
 import type { Rating } from '@/features/reviews/reviews'
+import { SaveButton } from '@/features/saved/SaveButton'
 import type { Product } from '../types'
 import { PriceTag } from './PriceTag'
 import { SoldBy } from './SoldBy'
@@ -34,6 +35,7 @@ export function ProductCard({ product, rating, row, onAdd }: { product: Product;
           )}
         </div>
       </div>
+      <SaveButton product={product} className={cn('absolute', row ? 'right-5 bottom-5 md:top-3 md:right-auto md:bottom-auto md:left-3' : 'top-3 left-3')} />
     </Card>
   )
 }

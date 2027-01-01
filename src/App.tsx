@@ -1,4 +1,4 @@
-import { LayoutDashboard, Moon, ShoppingBag, Store, Sun, User } from 'lucide-react'
+import { Heart, LayoutDashboard, Moon, ShoppingBag, Store, Sun, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { toast, Toaster } from 'sonner'
@@ -25,19 +25,21 @@ import { SellerPage } from '@/features/catalog/SellerPage'
 import { ShopPage } from '@/features/catalog/ShopPage'
 import { SearchBox } from '@/features/catalog/components/SearchBox'
 import { OfflineNotice } from '@/features/catalog/components/OfflineNotice'
-import { ProductsProvider, useProducts } from '@/features/catalog/products'
+import { pick, ProductsProvider, useProducts } from '@/features/catalog/products'
 import { categories, isSample, shopName } from '@/features/catalog/shop-data'
 import { CheckoutPage } from '@/features/checkout/CheckoutPage'
 import { ReturnPage } from '@/features/checkout/ReturnPage'
 import { RequireShop, SellerProductForm, SellerProducts } from '@/features/seller/RequireShop'
 import { SellerOrdersPage } from '@/features/seller/SellerOrdersPage'
+import { SavedProvider, useSaved } from '@/features/saved/saved'
+import { SavedPage } from '@/features/saved/SavedPage'
 import { SellPage } from '@/features/seller/SellPage'
 import { useWaiting, WaitingCount, WaitingProvider } from '@/features/seller/waiting'
 import { OrderPage } from '@/features/orders/OrderPage'
 import { OrdersPage } from '@/features/orders/OrdersPage'
 
 export default function App() {
-  return <AuthProvider><ProductsProvider><CartProvider><WaitingProvider><Shell /></WaitingProvider></CartProvider></ProductsProvider></AuthProvider>
+  return <AuthProvider><ProductsProvider><CartProvider><SavedProvider><WaitingProvider><Shell /></WaitingProvider></SavedProvider></CartProvider></ProductsProvider></AuthProvider>
 }
 
 function Shell() {
@@ -46,6 +48,8 @@ function Shell() {
   const main = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const { count } = useCart()
+  const { products } = useProducts()
+  const saved = pick(products, useSaved().saved).length
   const { data: isAdmin = false } = useIsAdmin()
   const how = useNavigationType()
   const last = useRef(pathname)
@@ -86,8 +90,14 @@ function Shell() {
             <img src="/favicon.svg" alt="" width={28} height={28} className="size-7" />{shopName}
           </Link>
           <SearchBox className={`order-last w-full pt-1.5 pr-1.5 pb-1 lg:order-none lg:w-auto lg:max-w-xs lg:grow lg:p-0 ${browsing ? '' : 'hidden lg:block'}`} />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <Nav className="hidden lg:flex" isAdmin={isAdmin} onCart={openCart} />
+            <Button asChild variant="ghost" size="icon">
+              <Link to="/saved" aria-label={`Saved products (${saved})`} className="relative">
+                <Heart aria-hidden="true" />
+                {saved > 0 && <span aria-hidden="true" className="absolute top-0 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">{saved}</span>}
+              </Link>
+            </Button>
             <Button variant="ghost" size="icon" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={flip}>
               {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
             </Button>
@@ -104,6 +114,7 @@ function Shell() {
           <Route path="shop" element={<ShopPage />} />
           <Route path="product/:id" element={<ProductPage />} />
           <Route path="shops/:id" element={<SellerPage />} />
+          <Route path="saved" element={<SavedPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignupPage />} />
           <Route path="account" element={<RequireLogin><AccountPage /></RequireLogin>} />
@@ -170,6 +181,7 @@ function Footer() {
         </div>
         <ul className="flex flex-wrap gap-x-6 font-semibold">
           <li><Link to="/" className={link}>Browse the shop</Link></li>
+          <li><Link to="/saved" className={link}>Saved products</Link></li>
           <li><Link to="/orders" className={link}>Your orders</Link></li>
           <li><Link to="/account" className={link}>Your account</Link></li>
           <li><Link to="/sell" className={link}>Open your shop</Link></li>

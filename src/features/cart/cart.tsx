@@ -8,7 +8,7 @@ export type CartLine = { product: Product; quantity: number }
 type Cart = {
   lines: CartLine[]
   count: number
-  add: (id: string) => void
+  add: (id: string, quantity?: number) => void
   setQuantity: (id: string, next: number) => void
   remove: (id: string) => void
   clear: () => void
@@ -36,7 +36,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!product || product.stock < 1 || !Number.isInteger(next)) return
     setQuantities((q) => ({ ...q, [id]: Math.min(Math.max(next, 1), product.stock) }))
   }
-  const add = (id: string) => {
+  const add = (id: string, quantity = 1) => {
     const product = products.find((p) => p.id === id)
     if (!product || product.stock < 1) return
     const had = quantities[id] ?? 0
@@ -44,8 +44,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       toast(`All ${product.stock} we have are already in your cart`, { id })
       return
     }
-    setQuantity(id, had + 1)
-    toast(`${product.name} added to cart`, { id })
+    setQuantity(id, had + quantity)
+    toast(quantity > 1 ? `${quantity} × ${product.name} added to cart` : `${product.name} added to cart`, { id })
   }
   const remove = (id: string) => setQuantities(({ [id]: _, ...rest }) => rest)
   const clear = () => setQuantities({})

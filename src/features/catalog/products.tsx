@@ -98,6 +98,15 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   return <ProductsContext value={{ products, shops, savedAt, status, busy, retry, reload }}>{children}</ProductsContext>
 }
 
+/** The products with these IDs, in that order. IDs no longer sold are skipped. */
+export const pick = (products: Product[], ids: string[]) => ids.flatMap((id) => products.find((p) => p.id === id) ?? [])
+
+/** Others of the same kind first, then ones for the same devices. Sold out ones come last. */
+export function alike(product: Product, products: Product[]) {
+  const score = (p: Product) => (p.stock > 0 ? 100 : 0) + (p.category && p.category === product.category ? 10 : 0) + p.works_with.filter((d) => product.works_with.includes(d)).length
+  return products.filter((p) => p.id !== product.id && score(p) % 100 > 0).sort((a, b) => score(b) - score(a))
+}
+
 /** Shows its children once the products are here, and says what is happening until then. */
 export function WhenLoaded({ children }: { children: ReactNode }) {
   const { status, busy, retry } = useProducts()
