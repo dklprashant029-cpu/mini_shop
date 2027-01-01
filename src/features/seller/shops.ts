@@ -49,7 +49,7 @@ const words: Record<string, string> = {
   name_locked: 'An approved shop keeps its name. Refresh the page to see the current one.',
   changed: 'Something has changed since you opened this page. Refresh it, then try again.',
   reason_needed: 'Write a reason first.',
-  too_late: 'This order can’t be cancelled any more. Refresh the page to see what has happened to it.',
+  too_late: 'This order can’t be cancelled any more, because it has been sent or finished. Refresh the page to see what has happened to it.',
   too_much: 'That’s more than you owe this shop.',
 }
 

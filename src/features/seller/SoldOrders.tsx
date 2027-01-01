@@ -24,7 +24,7 @@ export function SoldOrders({ orders, ours = false, onDone }: { orders: SoldOrder
               <h3 className="font-bold">Order {orderNumber(o)}</h3>
               <p className="text-sm text-muted-foreground">Ordered <time dateTime={o.created_at}>{orderDate(o)}</time></p>
             </div>
-            <p className={tint[o.cash ? o.state : 'paid']}>{o.by_customer ? 'Cancelled by the customer. Don’t send it.' : says[o.cash ? o.state : 'paid']}</p>
+            <p className={tint[o.cash ? o.state : 'paid']}>{o.by_customer ? 'Cancelled by the customer. Don’t send it.' : o.cash && o.state === 'open' && o.sent ? 'On the way. Collect the cash when you deliver.' : says[o.cash ? o.state : 'paid']}</p>
             {o.needs_review && <p className="text-warning">Wait before sending this. Something in this order sold out before it was paid for, so it has to be sorted out first.</p>}
             <ul className="grid gap-2">
               {o.items.map((i) => (

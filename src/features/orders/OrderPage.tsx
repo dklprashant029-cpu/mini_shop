@@ -11,7 +11,7 @@ import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { CancelOrder } from './components/CancelOrder'
 import { OrderStatusBadge } from './components/OrderStatusBadge'
-import { fetchOrder, isCash, orderDate, orderNumber, type Order, type OrderStatus } from './orders'
+import { fetchOrder, isCash, onTheWay, orderDate, orderNumber, type Order, type OrderStatus } from './orders'
 
 const meaning: Record<OrderStatus, string> = {
   paid: 'We’ve confirmed your payment with Khalti.',
@@ -54,13 +54,14 @@ function NoOrder() {
 function Receipt({ order, onCancelled }: { order: Order; onCancelled: () => void }) {
   const title = `${order.status === 'paid' || order.status === 'delivered' ? 'Receipt' : 'Order'} ${orderNumber(order)}`
   useTitle(title)
+  const coming = onTheWay(order)
   const due = order.order_items.reduce((sum, i) => (i.state === 'open' ? sum + i.unit_price_paisa * i.quantity : sum), 0)
   return (
     <div className="grid gap-4">
       <h1 className="text-3xl leading-tight lg:text-5xl">{title}</h1>
       <div className="grid justify-items-start gap-2">
-        <OrderStatusBadge status={order.status} />
-        <p>{meaning[order.status]}</p>
+        <OrderStatusBadge status={order.status} onTheWay={coming} />
+        <p>{coming ? 'Your order is on its way. Pay in cash when it arrives.' : meaning[order.status]}</p>
         <p className="text-sm text-muted-foreground">Ordered <time dateTime={order.created_at}>{orderDate(order)}</time></p>
       </div>
       {order.status === 'pending' && (
@@ -76,6 +77,7 @@ function Receipt({ order, onCancelled }: { order: Order; onCancelled: () => void
               </div>
               <p className="text-sm text-muted-foreground">{item.quantity} × <PriceTag paisa={item.unit_price_paisa} /></p>
               {order.status === 'placed' && item.state === 'delivered' && <p className="text-success">Delivered</p>}
+              {order.status === 'placed' && item.state === 'open' && item.sent_at && <p className="text-brand">On the way</p>}
               {item.state === 'cancelled' && <p className="text-destructive">{item.by_customer ? 'Cancelled by you' : 'Cancelled by the shop'}</p>}
             </li>
           ))}
@@ -83,7 +85,8 @@ function Receipt({ order, onCancelled }: { order: Order; onCancelled: () => void
         <p className="flex flex-wrap items-baseline justify-between gap-x-4 py-4 text-xl"><span>Total</span><PriceTag paisa={order.total_paisa} /></p>
         {isCash(order) && due > 0 && due !== order.total_paisa && <p className="flex flex-wrap items-baseline justify-between gap-x-4 border-t py-4"><span>Still to pay in cash</span><PriceTag paisa={due} /></p>}
       </Card>
-      {order.status === 'placed' && <div><CancelOrder order={order} onDone={onCancelled} /></div>}
+      {coming ? <p className="text-sm text-muted-foreground">It can’t be cancelled here any more. If you no longer want it, tell the person who brings it.</p>
+        : order.status === 'placed' && <div><CancelOrder order={order} onDone={onCancelled} /></div>}
       {order.address && (
         <div>
           <h2 className="text-2xl">Delivery</h2>

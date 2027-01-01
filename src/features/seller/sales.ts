@@ -6,7 +6,7 @@ import { call, db, wait } from './shops'
  * seller only their own items, with the delivery details of the people who bought them.
  */
 
-export type SoldOrder = { id: string; created_at: string; recipient: string; phone: string; address: string; email: string; needs_review: boolean; /** Paid in cash on delivery */ cash: boolean; state: OrderItem['state']; by_customer: boolean; items: OrderItem[] }
+export type SoldOrder = { id: string; created_at: string; recipient: string; phone: string; address: string; email: string; needs_review: boolean; /** Paid in cash on delivery */ cash: boolean; state: OrderItem['state']; by_customer: boolean; /** On its way: the customer can’t cancel it any more */ sent: boolean; items: OrderItem[] }
 export type Payout = { id: string; paisa: number; note: string; created_at: string }
 /** `sales_paisa` was paid online, to the owner. `cash_paisa` was collected by the seller */
 export type Money = { sales_paisa: number; cash_paisa: number; commission_paisa: number; sent_paisa: number; owed_paisa: number; payouts: Payout[] }
@@ -33,6 +33,8 @@ export const fetchWaiting = () => read<Waiting>('waiting_orders')
 /** Ends the cash order's items that are this seller's, or our own if `ours`. */
 export const finishOrder = ({ id }: SoldOrder, ours: boolean, result: 'delivered' | 'cancelled') =>
   call('finish_order', { sold_order: id, ours, result }, 'The order couldn’t be saved. Please try again.')
+/** Marks the same items as on their way. */
+export const sendOrder = ({ id }: SoldOrder, ours: boolean) => call('send_order', { sold_order: id, ours }, 'The order couldn’t be saved. Please try again.')
 export const setCommission = (percent: number) => call('set_commission', { percent }, 'The commission couldn’t be saved. Please try again.')
 export const recordPayout = (shop: ShopMoney, amount: number, words: string) =>
   call('record_payout', { seller: shop.id, amount, seen_owed: shop.owed_paisa, words }, 'The payment couldn’t be recorded. Please try again.')

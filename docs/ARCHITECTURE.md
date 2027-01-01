@@ -73,7 +73,7 @@ Store money as whole paisa (100 paisa = NPR 1).
 | orders | id, user_id, total_paisa, status, pidx (unique), transaction_id (unique), needs_review, recipient, phone, email, address, request_key, created_at |
 | reviews | id, product_id, user_id, name, rating (1 to 5), comment, verified, created_at |
 | shops | id, owner_id (unique), name, description, phone, status (pending, approved, refused or suspended), reason, version, created_at |
-| order_items | id, order_id, product_id, product_name, unit_price_paisa, quantity, shop_id, commission_percent, state (open, delivered or cancelled), by_customer |
+| order_items | id, order_id, product_id, product_name, unit_price_paisa, quantity, shop_id, commission_percent, state (open, delivered or cancelled), by_customer, sent_at |
 | payouts | id, shop_id, paisa, note, created_at |
 
 Link orders.user_id to profiles.id.
@@ -100,7 +100,8 @@ These rules decide which rows a user can read or change.
 - open_shops gives everyone the names and descriptions of approved shops, never their phone numbers.
 - my_shop_orders gives a seller the paid and cash orders holding their items, without anyone else's items, and our_orders gives admins the same for our own products. Nobody else gets a customer's address.
 - finish_order marks a shop's own items in a cash order delivered or cancelled.
-- cancel_order lets a customer cancel whatever hasn't been delivered in their own cash order.
+- cancel_order lets a customer cancel whatever hasn't been sent in their own cash order.
+- send_order marks a shop's own items in a cash order as sent.
 - Each sale keeps the commission it was made with. payouts is only a record of money sent by the owner, written through record_payout and remove_payout.
 - admin_dashboard gives admins totals without customer names or emails.
 

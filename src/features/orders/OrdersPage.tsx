@@ -7,7 +7,7 @@ import { PriceTag } from '@/features/catalog/components/PriceTag'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { OrderStatusBadge } from './components/OrderStatusBadge'
-import { fetchOrders, orderDate, orderNumber, type Order } from './orders'
+import { fetchOrders, onTheWay, orderDate, orderNumber, type Order } from './orders'
 
 export function OrdersPage() {
   const { user } = useAuth()
@@ -39,7 +39,7 @@ function OrderCard({ order }: { order: Order }) {
     <Card className="h-full gap-2 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-sans font-bold">Order {number}</h2>
-        <OrderStatusBadge status={order.status} />
+        <OrderStatusBadge status={order.status} onTheWay={onTheWay(order)} />
       </div>
       <p className="text-sm text-muted-foreground"><time dateTime={order.created_at}>{orderDate(order)}</time></p>
       <p className="wrap-anywhere">{order.order_items.map((i) => `${i.quantity} × ${i.product_name}`).join(', ')}</p>

@@ -11,7 +11,7 @@ export type OrderStatus = 'pending' | 'paid' | 'failed' | 'placed' | 'delivered'
 export const isCash = ({ status }: { status: OrderStatus }) => status === 'placed' || status === 'delivered' || status === 'cancelled'
 
 /** The name and price are the ones saved at the time of purchase, not today's. */
-export type OrderItem = { id: string; product_name: string; unit_price_paisa: number; quantity: number; /** Used for cash orders: each shop finishes its own items */ state: 'open' | 'delivered' | 'cancelled'; /** Cancelled by the customer, not by the shop */ by_customer: boolean }
+export type OrderItem = { id: string; product_name: string; unit_price_paisa: number; quantity: number; /** Used for cash orders: each shop finishes its own items */ state: 'open' | 'delivered' | 'cancelled'; /** Cancelled by the customer, not by the shop */ by_customer: boolean; /** When the shop sent it. Cash orders only */ sent_at: string | null }
 
 export type Order = {
   id: string
@@ -31,7 +31,7 @@ function orders() {
   if (!supabase) throw new Error('Supabase is not set up')
   return supabase
     .from('orders')
-    .select('id, total_paisa, status, transaction_id, created_at, recipient, phone, email, address, order_items(id, product_name, unit_price_paisa, quantity, state, by_customer)')
+    .select('id, total_paisa, status, transaction_id, created_at, recipient, phone, email, address, order_items(id, product_name, unit_price_paisa, quantity, state, by_customer, sent_at)')
     .order('product_name', { referencedTable: 'order_items' })
     .abortSignal(AbortSignal.timeout(15000))
 }
@@ -49,6 +49,12 @@ export async function fetchOrder(id: string) {
   if (error?.code === '22P02') return null /* the address doesn't hold a real ID */
   if (error) throw error
   return data
+}
+
+/** Nothing is left to send: every unfinished part is on its way. */
+export const onTheWay = ({ status, order_items }: Order) => {
+  const open = order_items.filter((i) => i.state === 'open')
+  return status === 'placed' && open.length > 0 && open.every((i) => i.sent_at)
 }
 
 /** A short number to read out; the full ID stays in the address. */
