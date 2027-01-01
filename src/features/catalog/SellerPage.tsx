@@ -28,10 +28,10 @@ function Details({ seller }: { seller: Seller }) {
       <Link to="/shop" className="inline-flex min-h-11 items-center gap-2 text-brand underline-offset-4 hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" />All products
       </Link>
-      <h1 className="mt-2 text-3xl leading-tight wrap-anywhere lg:text-5xl">{seller.name}</h1>
+      <h1 className="mt-2 text-2xl leading-tight wrap-anywhere lg:text-4xl">{seller.name}</h1>
       <p className="mt-4 max-w-prose whitespace-pre-line text-muted-foreground wrap-anywhere">{seller.description}</p>
       <p className="mt-6 font-bold">{theirs.length === 0 ? 'This shop hasn’t added any products yet.' : `${theirs.length} ${theirs.length === 1 ? 'product' : 'products'}`}</p>
-      <ul aria-label="Products" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <ul aria-label="Products" className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
         {theirs.map((p) => <li key={p.id} className="min-w-0"><ProductCard product={p} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>)}
       </ul>
     </>

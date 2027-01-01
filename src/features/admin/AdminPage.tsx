@@ -43,7 +43,7 @@ export function AdminPage({ area = adminArea }: { area?: Area }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl leading-tight lg:text-5xl">{title}</h1>
+        <h1 ref={heading} tabIndex={-1} className="outline-none text-2xl leading-tight lg:text-4xl">{title}</h1>
         <div className="flex flex-wrap gap-2">
           <Button asChild><Link to={`${base}/new`}>Add a product</Link></Button>
           {shop ? <Button asChild variant="outline"><Link to="/sell">Your shop</Link></Button> : (

@@ -19,7 +19,7 @@ export function SavedPage() {
   useTitle('Saved products')
   return (
     <>
-      <h1 className="text-3xl leading-tight lg:text-5xl">Saved products</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">Saved products</h1>
       <WhenLoaded>
         {list.length === 0 ? (
           <div className="mt-6 grid justify-items-start gap-4">

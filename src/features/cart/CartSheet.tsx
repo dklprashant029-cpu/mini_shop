@@ -29,7 +29,7 @@ export function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
         onCloseAutoFocus={(e) => { e.preventDefault(); if (opener.current instanceof HTMLElement) opener.current.focus() }}
       >
         <SheetHeader className="border-b pr-16">
-          <SheetTitle ref={title} tabIndex={-1} className="text-3xl font-normal outline-none">Your cart</SheetTitle>
+          <SheetTitle ref={title} tabIndex={-1} className="text-2xl outline-none">Your cart</SheetTitle>
           <SheetDescription role="status">{count === 0 ? 'No items' : count === 1 ? '1 item' : `${count} items`}</SheetDescription>
         </SheetHeader>
         {lines.length === 0 ? (

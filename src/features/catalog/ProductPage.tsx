@@ -71,7 +71,7 @@ function Details({ product }: { product: Product }) {
     <>
       <nav aria-label="Where you are">
         <ol className="flex flex-wrap items-center gap-x-2 text-sm">
-          <li><Link to="/" className="inline-flex min-h-11 min-w-11 items-center text-brand underline-offset-4 hover:underline">All products</Link></li>
+          <li><Link to="/shop" className="inline-flex min-h-11 min-w-11 items-center text-brand underline-offset-4 hover:underline">All products</Link></li>
           {product.category && labelOf(categories, product.category) && (
             <li className="flex items-center gap-2">
               <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -83,7 +83,7 @@ function Details({ product }: { product: Product }) {
       <div className="mt-2 grid gap-6 md:grid-cols-2 md:gap-8">
         <Gallery product={product} />
         <div className="flex min-w-0 flex-col items-start gap-4">
-          <h1 className="text-3xl leading-tight wrap-anywhere lg:text-5xl">{product.name}</h1>
+          <h1 className="text-2xl leading-tight wrap-anywhere lg:text-4xl">{product.name}</h1>
           {rating && <RatingLine {...rating} />}
           <p className="text-2xl"><PriceTag paisa={product.price_paisa} /></p>
           <StockBadge stock={product.stock} />

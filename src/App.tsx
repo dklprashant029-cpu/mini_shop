@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { toast, Toaster } from 'sonner'
 import { NotFoundPage } from '@/NotFoundPage'
+import { Footer } from '@/components/Footer'
 import { UpdateNotice } from '@/components/UpdateNotice'
 import { Button } from '@/components/ui/button'
 import { AdminPage } from '@/features/admin/AdminPage'
@@ -92,15 +93,15 @@ function Shell() {
     <div className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:p-4">Skip to content</a>
       {isSample && (
-        <p className="mx-auto w-full max-w-4xl bg-glow px-4 py-2 text-center text-sm font-semibold text-on-glow md:rounded-b-lg">Sample shop: the products, prices and stock are examples. Nothing here is for sale.</p>
+        <p className="bg-navy px-4 py-2 text-center text-sm font-semibold text-on-navy">Sample shop: the products, prices and stock are examples. Nothing here is for sale.</p>
       )}
       {/* Stays in view on desktop only: phones already have the bar at the bottom */}
-      <header className="mx-auto w-full max-w-6xl px-2 pt-2 lg:sticky lg:top-0 lg:z-40 lg:px-4 lg:pt-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 rounded-lg border bg-muted py-1.5 pr-1.5 pl-3 lg:flex-nowrap lg:shadow-card">
+      <header className="border-b bg-card lg:sticky lg:top-0 lg:z-40">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 lg:flex-nowrap">
           <Link to="/" className="flex min-h-11 items-center gap-2 font-bold tracking-tight lg:shrink-0 lg:text-lg">
             <img src="/favicon.svg" alt="" width={28} height={28} className="size-7" />{shopName}
           </Link>
-          <SearchBox className={`order-last w-full pt-1.5 pr-1.5 pb-1 lg:order-none lg:w-auto lg:max-w-xs lg:grow lg:p-0 ${browsing ? '' : 'hidden lg:block'}`} />
+          <SearchBox className={`order-last w-full pt-1 pb-1 lg:order-none lg:w-auto lg:max-w-xl lg:grow lg:p-0 ${browsing ? '' : 'hidden lg:block'}`} />
           <div className="flex items-center gap-1">
             <Nav className="hidden lg:flex" isAdmin={isAdmin} onCart={openCart} />
             <Button asChild variant="ghost" size="icon">
@@ -119,7 +120,7 @@ function Shell() {
       {/* Only the catalogue has nothing half-written on it */}
       <UpdateNotice safe={count === 0 && !cartOpen && pathname === '/'} />
       <OfflineNotice />
-      <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-6xl grow px-4 py-6 outline-none lg:py-8">
+      <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-7xl grow px-4 py-4 outline-none lg:py-6">
         <Routes>
           <Route index element={<CataloguePage />} />
           <Route path="shop" element={<ShopPage />} />
@@ -169,38 +170,20 @@ function Shell() {
 /** Desktop only; phones have the same choices on the home page and under Filters. */
 function Categories() {
   const { products } = useProducts()
-  const { search } = useLocation()
+  const { pathname, search } = useLocation()
   const link = 'flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-muted aria-[current=page]:text-brand'
   const kinds = categories.filter((c) => products.some((p) => p.category === c.id))
   if (kinds.length === 0) return null
   return (
-    <nav aria-label="Categories" className="mx-auto hidden w-full max-w-6xl flex-wrap justify-center px-4 pt-1 lg:flex">
+    <nav aria-label="Categories" className="hidden border-b bg-card lg:block">
+      <div className="mx-auto flex w-full max-w-7xl px-1">
+      <Link to="/shop" aria-current={pathname === '/shop' && !search ? 'page' : undefined} className={link}>All products</Link>
       {kinds.map((c) => {
         const to = shopUrl({ category: [c.id] })
         return <Link key={c.id} to={to} aria-current={to === `/shop${search}` ? 'page' : undefined} className={link}>{c.label}</Link>
       })}
-    </nav>
-  )
-}
-
-function Footer() {
-  const link = 'inline-flex min-h-11 items-center underline-offset-4 hover:underline'
-  return (
-    <footer className="mt-8 border-t bg-muted">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 md:flex-row md:items-end md:justify-between">
-        <div className="grid gap-2">
-          <p className="font-heading text-2xl">{shopName}</p>
-          <p className="max-w-sm text-muted-foreground">Phone and laptop accessories, priced in Nepali rupees.</p>
-        </div>
-        <ul className="flex flex-wrap gap-x-6 font-semibold">
-          <li><Link to="/" className={link}>Browse the shop</Link></li>
-          <li><Link to="/saved" className={link}>Saved products</Link></li>
-          <li><Link to="/orders" className={link}>Your orders</Link></li>
-          <li><Link to="/account" className={link}>Your account</Link></li>
-          <li><Link to="/sell" className={link}>Open your shop</Link></li>
-        </ul>
       </div>
-    </footer>
+    </nav>
   )
 }
 
@@ -211,7 +194,7 @@ function Nav({ className, isAdmin, onCart }: { className: string; isAdmin: boole
   const { shop, ours } = useWaiting()
   const { pathname, state } = useLocation()
   const signingIn = pathname === '/login' || pathname === '/signup' || pathname === '/forgot'
-  const item = 'flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-sm lg:min-h-11 lg:flex-none lg:flex-row lg:gap-2 lg:rounded-md lg:px-4 lg:font-semibold hover:underline underline-offset-4 aria-[current=page]:font-bold aria-[current=page]:text-brand lg:aria-[current=page]:bg-card lg:aria-[current=page]:shadow-xs'
+  const item = 'flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-sm lg:min-h-11 lg:flex-none lg:flex-row lg:gap-2 lg:rounded-md lg:px-4 lg:font-semibold hover:underline underline-offset-4 aria-[current=page]:font-bold aria-[current=page]:text-brand lg:aria-[current=page]:bg-brand/10'
   const badge = 'absolute -top-2 left-3 lg:static'
   return (
     <nav aria-label="Main" className={className}>
@@ -219,7 +202,7 @@ function Nav({ className, isAdmin, onCart }: { className: string; isAdmin: boole
         <Store className="size-5" aria-hidden="true" />Shop
       </NavLink>
       <button type="button" className={item} aria-haspopup="dialog" onClick={onCart}>
-        <ShoppingBag className="size-5" aria-hidden="true" />Cart ({count})
+        <ShoppingBag key={count} className="size-5 animate-in duration-300 zoom-in-50" aria-hidden="true" />Cart ({count})
       </button>
       {isAdmin && (
         <NavLink to="/admin/dashboard" className={item}>

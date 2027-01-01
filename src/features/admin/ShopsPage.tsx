@@ -17,7 +17,7 @@ export function ShopsPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl leading-tight lg:text-5xl">Manage shops</h1>
+        <h1 className="text-2xl leading-tight lg:text-4xl">Manage shops</h1>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline"><Link to="/admin">Manage products</Link></Button>
           <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard</Link></Button>

@@ -122,7 +122,7 @@ function ProductForm({ product, area }: { product: Product | null; area: Area })
       <Link to={area.list} className="inline-flex min-h-11 items-center gap-2 text-brand underline-offset-4 hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" />{area.title}
       </Link>
-      <h1 className="mt-2 text-3xl leading-tight wrap-anywhere lg:text-5xl">{product ? `Edit ${product.name}` : 'Add a product'}</h1>
+      <h1 className="mt-2 text-2xl leading-tight wrap-anywhere lg:text-4xl">{product ? `Edit ${product.name}` : 'Add a product'}</h1>
       <form onSubmit={submit} noValidate className="mt-6 grid gap-6">
         <div className="grid gap-4">
           {picture && <img src={picture} alt={photo ? 'The photo you chose' : 'The photo in use now'} width={400} height={300} className="aspect-4/3 w-full max-w-xs rounded-lg border object-cover" />}

@@ -33,7 +33,7 @@ export function ForgotPage() {
   /* The same words whether or not the address has an account */
   if (sentTo) return (
     <Card className="mx-auto grid max-w-md p-6 md:p-8 gap-4">
-      <h1 ref={(el) => el?.focus()} tabIndex={-1} className="text-3xl leading-tight outline-none lg:text-5xl">Check your email</h1>
+      <h1 ref={(el) => el?.focus()} tabIndex={-1} className="text-2xl leading-tight outline-none lg:text-4xl">Check your email</h1>
       <p className="wrap-anywhere">If {sentTo} has an account here, you’ll get a link to choose a new password. It can take a few minutes, and may be in your spam folder.</p>
       {isSample && <p className="text-sm text-muted-foreground">This is a sample shop and its email isn’t fully set up, so the link may not reach every address yet.</p>}
       <div><Button variant="outline" onClick={() => setSentTo('')}>Try again</Button></div>
@@ -43,7 +43,7 @@ export function ForgotPage() {
   return (
     <Card className="mx-auto grid max-w-md p-6 md:p-8 gap-6">
       <div className="grid gap-2">
-        <h1 className="text-3xl leading-tight lg:text-5xl">Forgot your password?</h1>
+        <h1 className="text-2xl leading-tight lg:text-4xl">Forgot your password?</h1>
         <p>Write your email and we’ll send you a link to choose a new one.</p>
       </div>
       <form onSubmit={submit} className="grid gap-4">

@@ -33,6 +33,14 @@ export async function fetchReviews(product: string) {
   return data
 }
 
+/** The newest reviews of any product, for the home page. */
+export async function fetchLatest() {
+  const { data, error } = await shop().from('reviews').select('id, product_id, name, rating, comment, verified, created_at')
+    .order('created_at', { ascending: false }).limit(12).abortSignal(wait()).returns<Review[]>()
+  if (error) throw error
+  return data
+}
+
 /** The average rating of every reviewed product, by product ID. */
 export async function fetchRatings(): Promise<Record<string, Rating>> {
   const { data, error } = await shop().from('product_ratings').select('product_id, average, total').abortSignal(wait()).returns<(Rating & { product_id: string })[]>()

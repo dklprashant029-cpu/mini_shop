@@ -39,7 +39,7 @@ export function LoginPage() {
   return (
     <Card className="mx-auto grid max-w-md p-6 md:p-8 gap-6">
       <div className="grid gap-2">
-        <h1 className="text-3xl leading-tight lg:text-5xl">Welcome back</h1>
+        <h1 className="text-2xl leading-tight lg:text-4xl">Welcome back</h1>
         <p>Sign in to your account. Anything in your cart stays there.</p>
       </div>
       {badLink && <p role="alert">That link has expired or was already used. To confirm your email, sign in and we can send a new one. To choose a new password, ask for a new link below.</p>}

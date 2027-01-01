@@ -27,7 +27,7 @@ export function SellPage() {
   useTitle(title)
   return (
     <div className="mx-auto max-w-xl">
-      <h1 ref={heading} tabIndex={-1} className="text-3xl leading-tight outline-none lg:text-5xl">{title}</h1>
+      <h1 ref={heading} tabIndex={-1} className="text-2xl leading-tight outline-none lg:text-4xl">{title}</h1>
       <div className="mt-6 grid gap-6">
         {loading || failed ? <Waiting what="your shop" failed={failed} retry={retry} /> : (
           <>

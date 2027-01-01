@@ -26,7 +26,7 @@ export function UpdateNotice({ safe }: { safe: boolean }) {
     <div role="status">
       {ready && (
         <div className="border-b bg-muted">
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2">
             <p>There’s a new version of the shop. Updating empties the cart.</p>
             <Button onClick={() => location.reload()}>Update now</Button>
           </div>

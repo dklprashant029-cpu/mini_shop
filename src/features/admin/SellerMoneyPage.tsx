@@ -24,7 +24,7 @@ export function SellerMoneyPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 ref={heading} tabIndex={-1} className="text-3xl leading-tight outline-none lg:text-5xl">Seller payments</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-2xl leading-tight outline-none lg:text-4xl">Seller payments</h1>
         <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard</Link></Button>
       </div>
       <p className="mt-4 max-w-prose text-muted-foreground">Sellers keep the cash they collect on delivery. When a customer pays online, the money comes to you: send the seller their part yourself, then record it here.</p>

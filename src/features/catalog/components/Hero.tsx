@@ -1,40 +1,30 @@
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { shopUrl } from '../filters'
 import { useProducts } from '../products'
+import { categories } from '../shop-data'
+import { PriceTag } from './PriceTag'
 
-/** The list takes the focus too, so keyboard users carry on from the first product. */
-function showProducts() {
-  const list = document.getElementById('products')
-  list?.focus({ preventScroll: true })
-  list?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-}
-
-/** The introduction at the top of the shop. Its photos are only decoration; the products below describe them. */
+/** The introduction at the top of the shop, with one product in stock from each of three categories. */
 export function Hero() {
   const { products, status } = useProducts()
-  /* Three from different parts of the list, so they don't repeat the first cards */
-  const photos = [0.25, 0.5, 0.8].map((at) => products[Math.floor(products.length * at)]?.image_path)
-  const show = status === 'loading' || products.length > 2
+  const kinds = categories.filter((c) => products.some((p) => p.category === c.id && p.stock > 0))
+  const shown = kinds.slice(0, 3).map((c) => products.find((p) => p.category === c.id && p.stock > 0)!)
+  const show = status === 'loading' || shown.length === 3
   return (
-    <section className="relative isolate grid justify-items-center gap-4 py-6 text-center md:gap-6 lg:pt-12">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-dots md:block" />
-      <h1 className="text-4xl leading-tight md:text-5xl lg:text-6xl lg:leading-tight">
-        Everyday tech,{' '}
-        {show && <Photo src={photos[0]} className="mx-1 inline-block size-[1.1em] rounded-md align-[-0.25em] shadow-card" />}
-        <br /><span className="text-glow">priced in rupees.</span>
-      </h1>
-      <p className="max-w-lg text-muted-foreground lg:text-lg">Phone and laptop accessories with clear prices, stock you can see and reviews from customers.</p>
-      <div className="flex flex-wrap justify-center gap-4">
-        <Button disabled={products.length === 0} onClick={showProducts}>Browse products</Button>
-        <Button asChild variant="outline"><Link to="/orders">See your orders</Link></Button>
+    <section className="dark grid items-center gap-8 overflow-hidden rounded-lg bg-navy p-6 text-foreground md:p-10 lg:grid-cols-2 lg:p-12">
+      <div className="grid animate-in gap-4 duration-500 fade-in slide-in-from-bottom-4">
+        <h1 className="text-4xl leading-tight md:text-5xl md:leading-tight">Everyday tech, <span className="text-brand">priced in rupees.</span></h1>
+        <p className="max-w-md text-muted-foreground lg:text-lg">Phone and laptop accessories with clear prices and stock you can see. Pay when it arrives.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button asChild className="md:px-6"><Link to="/shop">Shop all products<ArrowRight aria-hidden="true" /></Link></Button>
+          {kinds[0] && <Button asChild variant="outline" className="md:px-6"><Link to={shopUrl({ category: [kinds[0].id] })}>Shop {kinds[0].label.toLowerCase()}</Link></Button>}
+        </div>
       </div>
       {show && (
-        <div aria-hidden="true" className="mt-4 mb-6 hidden justify-center md:flex">
-          {photos.map((src, i) => (
-            <div key={i} className={`w-60 rounded-lg border bg-card p-2 shadow-lift lg:w-72 ${['translate-x-8 translate-y-4 -rotate-6', 'z-10', '-translate-x-8 translate-y-4 rotate-6'][i]}`}>
-              <Photo src={src} className="aspect-4/3 w-full rounded-md" />
-            </div>
-          ))}
+        <div className="grid grid-cols-3 gap-2 md:gap-4 lg:grid-cols-2 lg:grid-rows-2">
+          {[0, 1, 2].map((i) => <Shown key={i} product={shown[i]} first={i === 0} />)}
         </div>
       )}
     </section>
@@ -42,6 +32,14 @@ export function Hero() {
 }
 
 /** Keeps its space while the products load, so nothing jumps. */
-function Photo({ src, className }: { src?: string; className: string }) {
-  return src ? <img src={src} alt="" className={`object-cover ${className}`} /> : <span className={`block bg-muted ${className}`} />
+function Shown({ product, first }: { product?: ReturnType<typeof useProducts>['products'][number]; first: boolean }) {
+  const size = first ? 'lg:row-span-2' : ''
+  if (!product) return <span className={`block aspect-square rounded-lg bg-muted lg:aspect-auto lg:min-h-40 ${size}`} />
+  return (
+    <Link to={`/product/${product.id}`} className={`group relative block aspect-square overflow-hidden rounded-lg bg-muted lg:aspect-auto lg:min-h-40 ${size}`}>
+      <img src={product.image_path} alt="" width={400} height={400} className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      <span className="absolute inset-x-2 bottom-2 hidden rounded-md bg-card px-3 py-2 text-sm md:block"><span className="block font-semibold">{product.name}</span><PriceTag paisa={product.price_paisa} /></span>
+      <span className="sr-only md:hidden">{product.name}</span>
+    </Link>
+  )
 }

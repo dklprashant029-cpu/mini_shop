@@ -21,7 +21,7 @@ export function ShopPage() {
   useTitle(title)
   return (
     <>
-      <h1 className="text-3xl leading-tight wrap-anywhere lg:text-5xl">{title}</h1>
+      <h1 className="text-2xl leading-tight wrap-anywhere lg:text-4xl">{title}</h1>
       <WhenLoaded><Results filters={f} /></WhenLoaded>
     </>
   )
@@ -58,7 +58,7 @@ function Results({ filters }: { filters: Filters }) {
           </SheetTrigger>
           <SheetContent side="left" overlayClassName="bg-foreground/40 duration-300 dark:bg-background/70" className="w-[calc(100%-3rem)] gap-0 bg-card data-[state=open]:duration-300 sm:max-w-sm">
             <SheetHeader className="border-b pr-16">
-              <SheetTitle className="text-3xl font-normal">Filters</SheetTitle>
+              <SheetTitle className="text-2xl">Filters</SheetTitle>
               <SheetDescription role="status">{count}</SheetDescription>
             </SheetHeader>
             <div className="grow overflow-y-auto overscroll-contain p-4">{fields}</div>
@@ -90,7 +90,7 @@ function Results({ filters }: { filters: Filters }) {
         </div>
       )}
       {found.length === 0 ? <Nothing filters={f} onClear={clear} /> : (
-        <ul className={f.list ? 'grid gap-4' : 'grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}>
+        <ul className={f.list ? 'grid gap-4' : 'grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4'}>
           {found.map((p) => (
             <li key={p.id} className="min-w-0"><ProductCard product={p} row={f.list} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>
           ))}

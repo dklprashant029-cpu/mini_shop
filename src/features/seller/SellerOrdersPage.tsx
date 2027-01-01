@@ -24,7 +24,7 @@ export function SellerOrdersPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 ref={heading} tabIndex={-1} className="text-3xl leading-tight outline-none lg:text-5xl">Shop orders</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-2xl leading-tight outline-none lg:text-4xl">Shop orders</h1>
         <Button asChild variant="outline"><Link to="/sell">Your shop</Link></Button>
       </div>
       <div className="mt-6 grid gap-6">

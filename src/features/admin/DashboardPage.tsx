@@ -24,9 +24,9 @@ export function DashboardPage() {
   useTitle('Dashboard')
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-glow p-6 text-on-glow shadow-card md:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-navy p-6 text-on-navy shadow-card md:p-8">
         <div className="grid gap-1">
-          <h1 className="text-3xl leading-tight lg:text-5xl">Dashboard</h1>
+          <h1 className="text-2xl leading-tight lg:text-4xl">Dashboard</h1>
           <p>Your sales, stock and reviews in one place.</p>
         </div>
         <div className="flex flex-wrap gap-2">

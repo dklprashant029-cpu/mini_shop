@@ -53,8 +53,8 @@ const pwa = VitePWA({
     lang: 'en',
     start_url: '/',
     display: 'standalone',
-    background_color: '#FFFFFF',
-    theme_color: '#171717',
+    background_color: '#F8FAFC',
+    theme_color: '#101827',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

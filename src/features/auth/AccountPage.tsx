@@ -33,7 +33,7 @@ export function AccountPage() {
 
   return (
     <Card className="mx-auto grid max-w-md p-6 md:p-8 justify-items-start gap-4">
-      <h1 className="text-3xl leading-tight lg:text-5xl">Your account</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">Your account</h1>
       <p className="wrap-anywhere">You’re signed in as <strong>{user?.email}</strong>.</p>
       <Button asChild><Link to="/orders">My orders</Link></Button>
       <Button asChild variant="outline"><Link to="/saved">Saved products</Link></Button>

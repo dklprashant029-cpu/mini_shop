@@ -47,7 +47,7 @@ function NoOrder() {
   useTitle('Order not found')
   return (
     <div className="grid gap-4">
-      <h1 className="text-3xl leading-tight lg:text-5xl">We can’t find that order</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">We can’t find that order</h1>
       <p>The link may be wrong, or the order was made with a different account.</p>
     </div>
   )
@@ -60,7 +60,7 @@ function Receipt({ order, onCancelled, onAsked }: { order: Order; onCancelled: (
   const due = order.order_items.reduce((sum, i) => (i.state === 'open' ? sum + i.unit_price_paisa * i.quantity : sum), 0)
   return (
     <div className="grid gap-4">
-      <h1 className="text-3xl leading-tight lg:text-5xl">{title}</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">{title}</h1>
       <div className="grid justify-items-start gap-2">
         <OrderStatusBadge status={order.status} onTheWay={coming} />
         <p>{coming ? 'Your order is on its way. Pay in cash when it arrives.' : meaning[order.status]}</p>

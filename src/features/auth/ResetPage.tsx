@@ -19,7 +19,7 @@ export function ResetPage() {
   if (loading) return <p role="status">Checking your link…</p>
   if (!user || !allowed) return (
     <Card className="mx-auto grid max-w-md p-6 md:p-8 justify-items-start gap-4">
-      <h1 className="text-3xl leading-tight lg:text-5xl">You need a new link</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">You need a new link</h1>
       <p>To choose a new password, open the link in the email we send you. Each link works once, and for a short time.</p>
       <Button asChild><Link to="/forgot">Send me a link</Link></Button>
     </Card>
@@ -48,7 +48,7 @@ export function ResetPage() {
   return (
     <Card className="mx-auto grid max-w-md p-6 md:p-8 gap-6">
       <div className="grid gap-2">
-        <h1 className="text-3xl leading-tight lg:text-5xl">Choose a new password</h1>
+        <h1 className="text-2xl leading-tight lg:text-4xl">Choose a new password</h1>
         <p className="wrap-anywhere">For <strong>{user.email}</strong>. Your other devices will be signed out.</p>
       </div>
       <form onSubmit={submit} className="grid gap-4">

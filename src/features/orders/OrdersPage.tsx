@@ -15,13 +15,13 @@ export function OrdersPage() {
   useTitle('My orders')
   return (
     <>
-      <h1 className="text-3xl leading-tight lg:text-5xl">My orders</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">My orders</h1>
       <div className="mt-6">
         {!data ? <Waiting what="your orders" failed={failed} retry={retry} />
           : data.length === 0 ? (
             <div className="grid justify-items-start gap-4">
               <p>You haven’t ordered anything yet. When you do, your receipts will be here.</p>
-              <Button asChild><Link to="/">See all products</Link></Button>
+              <Button asChild><Link to="/shop">See all products</Link></Button>
             </div>
           ) : (
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">

@@ -38,7 +38,7 @@ function NotAdmin() {
   useTitle('Shop owner only')
   return (
     <div className="grid justify-items-start gap-4">
-      <h1 className="text-3xl leading-tight lg:text-5xl">This page is for the shop’s owner</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">This page is for the shop’s owner</h1>
       <p className="wrap-anywhere">You’re signed in as <strong>{user?.email}</strong>, which can’t change products.</p>
     </div>
   )

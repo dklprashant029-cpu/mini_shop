@@ -1,7 +1,7 @@
 # Shop style
 
-Chosen 2026-12-31 - ink black on white with elegant serif headings and a violet to teal gradient.
-The idea comes from worksbuddy.ai. Its artwork, name, words and paid font are not used.
+Chosen 2027-01-01 - a technology shop: navy panels, electric blue buttons, white cards on a cool grey page.
+The owner's brief names Apple, Amazon, Best Buy, Samsung and Newegg as examples. Their artwork, names and words are not used.
 Check both themes after each change.
 
 ## Colour tokens
@@ -12,16 +12,16 @@ Use :root for light mode and .dark for dark mode.
 
 | Job | Variable | Light | Dark | Tailwind class |
 | --- | --- | --- | --- | --- |
-| Page | --background | #FFFFFF | #0A0A0A | bg-background |
-| Surface | --card | #FFFFFF | #161618 | bg-card |
-| Text | --foreground | #171717 | #FAFAFA | text-foreground |
-| Main button | --primary | #171717 | #FAFAFA | bg-primary |
-| Button label | --primary-foreground | #FFFFFF | #171717 | text-primary-foreground |
-| Links, stars, current page, focus ring | --brand | #6D28D9 | #C4B5FD | text-brand |
-| Muted fill | --muted | #F6F6F9 | #1F1F23 | bg-muted |
-| Muted text | --muted-foreground | #57575F | #B4B4BD | text-muted-foreground |
-| Hairlines round cards | --border | #E2E2E9 | #303037 | border-border |
-| Edges of fields | --input | #82828C | #7E7E89 | border-input |
+| Page | --background | #F8FAFC | #0B1220 | bg-background |
+| Surface | --card | #FFFFFF | #131D30 | bg-card |
+| Text | --foreground | #111827 | #F1F5F9 | text-foreground |
+| Main button | --primary | #2563EB | #60A5FA | bg-primary |
+| Button label | --primary-foreground | #FFFFFF | #0B1220 | text-primary-foreground |
+| Links, stars, current page, focus ring | --brand | #1D4ED8 | #93C5FD | text-brand |
+| Muted fill | --muted | #F1F5F9 | #1A2438 | bg-muted |
+| Muted text | --muted-foreground | #56647A | #A9B6C9 | text-muted-foreground |
+| Hairlines round cards | --border | #E2E8F0 | #2A3750 | border-border |
+| Edges of fields | --input | #78869C | #73829B | border-input |
 | Success text | --success | #166534 | #86EFAC | text-success |
 | Warning text | --warning | #92400E | #FCD34D | text-warning |
 | Error text | --destructive | #991B1B | #FCA5A5 | text-destructive |
@@ -29,23 +29,25 @@ Use :root for light mode and .dark for dark mode.
 Fields use --input, not --border: people must be able to see where to type.
 Labels such as "In stock" are the text colour on a 10% tint of it, for example `bg-success/10 text-success`.
 
-## The gradient
+## Navy panels
 
-- `bg-glow` with `text-on-glow`: the notice strip and the Dashboard banner. The same in both themes.
-- `text-glow`: a few large words, once on a page. Never body text.
-- `bg-dots`: the dots behind the introduction, from tablet size up.
+- `bg-navy` with `text-on-navy`: the notice strip and the Dashboard banner. The same in both themes.
+- Put the classes `dark bg-navy text-foreground` on one section for a navy panel whose buttons and links change too, as the introduction, the footer and `Picks` do.
+- No gradients, glows or glass effects.
 
-Put the class `dark` on one section to keep it black in both themes, as `GoodToKnow` does.
+## Movement
+
+- CSS only, no animation library. `reveal` lets a section rise a little as it is scrolled into view; browsers that can't do it just show the section.
+- Photos grow slightly under the mouse, panels slide and the cart's bag pops when its number changes. Nothing moves for people who ask for reduced motion.
 
 ## Type and layout
 
-- h1 and h2 use --font-heading, DM Serif Display. It has one weight, so don't add font-bold. Everything else uses --font-sans, Manrope.
-- Both fonts are free (SIL Open Font License) and kept in public/fonts/ with their licences, so they work offline.
-- Small headings inside lists of orders or products use `font-sans font-bold`: the serif is hard to read at 16px.
-- Start body text at 16px and page titles at 30px, 48px on desktop.
+- Everything uses Manrope, a free font (SIL Open Font License) kept in public/fonts/ with its licence, so it works offline. h1 and h2 are extra bold.
+- Prices are bold with figures of equal width, so they can be compared down a list.
+- Start body text at 16px and page titles at 24px, 36px on desktop.
 - Use 4px for tiny gaps and multiples of 8px for larger spaces.
 - Use gap-1, gap-2, gap-4, gap-6 and gap-8 for 4, 8, 16, 24 and 32px.
-- --radius is 16px for rounded-lg cards; rounded-md controls and photos are 10px.
+- --radius is 12px for rounded-lg cards; rounded-md controls and photos are 8px.
 - Use shadow-card on cards, shadow-lift on floating panels and shadow-button on the main button.
 
 ## Do

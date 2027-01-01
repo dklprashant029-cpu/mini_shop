@@ -46,19 +46,19 @@ export function ReturnPage() {
   if (loading || failed) {
     return (
       <div className="grid gap-4">
-        <h1 className="text-3xl leading-tight lg:text-5xl">Checking your payment</h1>
+        <h1 className="text-2xl leading-tight lg:text-4xl">Checking your payment</h1>
         <Waiting what="the result from Khalti" failed={failed} retry={retry} />
       </div>
     )
   }
   return (
     <div className="grid justify-items-start gap-4">
-      <h1 className="text-3xl leading-tight lg:text-5xl">{says.title}</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">{says.title}</h1>
       <p role="status" className="max-w-prose">{says.text}</p>
       <div className="flex flex-wrap gap-2">
         {status === 'pending' && <Button onClick={retry}>Check again</Button>}
         {status === 'paid' && <Button asChild><Link to={`/orders/${id}`}>See your receipt</Link></Button>}
-        {status === 'failed' && <Button asChild><Link to="/">See all products</Link></Button>}
+        {status === 'failed' && <Button asChild><Link to="/shop">See all products</Link></Button>}
         {status !== 'paid' && <Button asChild variant="outline"><Link to="/orders">My orders</Link></Button>}
       </div>
     </div>

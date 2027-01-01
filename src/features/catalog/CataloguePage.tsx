@@ -1,41 +1,61 @@
+import { Link } from 'react-router'
 import { useCart } from '@/features/cart/cart'
 import { fetchRatings } from '@/features/reviews/reviews'
 import { useSaved } from '@/features/saved/saved'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
-import { GoodToKnow } from './components/GoodToKnow'
 import { Hero } from './components/Hero'
+import { Picks } from './components/Picks'
 import { ProductCard } from './components/ProductCard'
-import { ShopBy } from './components/ShopBy'
 import { ProductRow } from './components/ProductRow'
+import { Promises } from './components/Promises'
+import { Said } from './components/Said'
+import { Section } from './components/Section'
+import { ShopBy } from './components/ShopBy'
+import { shopUrl } from './filters'
 import { pick, useProducts, WhenLoaded } from './products'
 
+/** The home page. Every part shows real products, prices and reviews, and disappears when there is nothing to show. */
 export function CataloguePage() {
+  useTitle()
+  return (
+    <>
+      <Hero />
+      <Promises />
+      <WhenLoaded><Parts /></WhenLoaded>
+    </>
+  )
+}
+
+function Parts() {
   const { add } = useCart()
   const { products } = useProducts()
   const { seen } = useSaved()
   /* Extra: without it, the cards simply leave reviews out */
   const { data: ratings } = useLoaded('ratings', fetchRatings)
-  useTitle()
+  const newest = [...products].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 8)
+  const best = products.filter((p) => p.stock > 0 && (ratings?.[p.id]?.average ?? 0) >= 4).sort((a, b) => ratings![b.id].average - ratings![a.id].average || ratings![b.id].total - ratings![a.id].total)
+  const brands = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort()
+  if (products.length === 0) return <p className="mt-6">There is nothing in the shop right now. Please check back later.</p>
   return (
     <>
-      <Hero />
-      <WhenLoaded>
-        {products.length === 0 ? (
-          <p className="mt-6">There is nothing in the shop right now. Please check back later.</p>
-        ) : (
-          <>
-          <ShopBy />
-          <ul id="products" tabIndex={-1} aria-label="Products" className="mt-6 grid scroll-mt-4 gap-6 outline-none lg:scroll-mt-24 md:grid-cols-2 lg:grid-cols-3">
-            {products.map((p) => (
-              <li key={p.id}><ProductCard product={p} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>
-            ))}
-          </ul>
-          <ProductRow title="Recently viewed" products={pick(products, seen)} ratings={ratings} />
-          </>
-        )}
-        <GoodToKnow />
-      </WhenLoaded>
+      <ShopBy />
+      <Section title="New in the shop" more={{ to: '/shop', label: products.length > newest.length ? `See all ${products.length} products` : 'Search and filter' }}>
+        <ul aria-label="Products" className="grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4">
+          {newest.map((p) => <li key={p.id} className="min-w-0"><ProductCard product={p} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>)}
+        </ul>
+      </Section>
+      <Picks />
+      {best.length > 1 && <ProductRow title="Highest rated by customers" products={best} ratings={ratings} />}
+      {brands.length > 1 && (
+        <Section title="Shop by brand">
+          <div className="flex flex-wrap gap-2">
+            {brands.slice(0, 12).map((b) => <Link key={b} to={shopUrl({ brand: [b] })} className="inline-flex min-h-11 items-center rounded-full border bg-card px-5 font-semibold wrap-anywhere hover:border-brand hover:text-brand">{b}</Link>)}
+          </div>
+        </Section>
+      )}
+      <Said />
+      <ProductRow title="Recently viewed" products={pick(products, seen)} ratings={ratings} />
     </>
   )
 }

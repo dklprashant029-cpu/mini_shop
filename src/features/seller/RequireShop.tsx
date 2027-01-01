@@ -22,7 +22,7 @@ function NotOpen() {
   useTitle('Your shop isn’t open')
   return (
     <div className="grid justify-items-start gap-4">
-      <h1 className="text-3xl leading-tight lg:text-5xl">Your shop isn’t open</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">Your shop isn’t open</h1>
       <p>You can add products once your shop is approved.</p>
       <Button asChild><Link to="/sell">See your shop</Link></Button>
     </div>

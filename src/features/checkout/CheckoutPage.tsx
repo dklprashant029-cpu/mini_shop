@@ -16,7 +16,7 @@ export function CheckoutPage({ onCart }: { onCart: () => void }) {
   useTitle('Review your order')
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl leading-tight lg:text-5xl">Review your order</h1>
+      <h1 className="text-2xl leading-tight lg:text-4xl">Review your order</h1>
       <WhenLoaded><Review onCart={onCart} /></WhenLoaded>
     </div>
   )
@@ -98,7 +98,7 @@ function Review({ onCart }: { onCart: () => void }) {
     return (
       <div className="mt-6 grid justify-items-start gap-4">
         <p>Your cart is empty, so there’s nothing to order.</p>
-        <Button asChild><Link to="/">See all products</Link></Button>
+        <Button asChild><Link to="/shop">See all products</Link></Button>
       </div>
     )
   }
@@ -140,7 +140,7 @@ function Review({ onCart }: { onCart: () => void }) {
       <Card className="grid gap-2 p-4 md:p-6">
         {onlinePayment ? (
           <fieldset>
-            <legend className="text-2xl font-heading">How will you pay?</legend>
+            <legend className="text-2xl">How will you pay?</legend>
             <Choice checked={!online} onChange={() => setOnline(false)}>Cash on delivery</Choice>
             <Choice checked={online} onChange={() => setOnline(true)}>Khalti (test payment, no real money is taken)</Choice>
           </fieldset>

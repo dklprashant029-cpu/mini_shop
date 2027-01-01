@@ -17,7 +17,7 @@ export function OurOrdersPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 ref={heading} tabIndex={-1} className="text-3xl leading-tight outline-none lg:text-5xl">Orders to send</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-2xl leading-tight outline-none lg:text-4xl">Orders to send</h1>
         <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard</Link></Button>
       </div>
       <p className="mt-4 text-muted-foreground">Only your own products. Sellers see and send theirs themselves.</p>

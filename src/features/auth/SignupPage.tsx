@@ -24,7 +24,7 @@ export function SignupPage() {
   /* The same words whether or not the address already has an account */
   if (sentTo) return (
     <Card className="mx-auto grid max-w-md p-6 md:p-8 gap-4">
-      <h1 ref={(el) => el?.focus()} tabIndex={-1} className="text-3xl leading-tight outline-none lg:text-5xl">Check your email</h1>
+      <h1 ref={(el) => el?.focus()} tabIndex={-1} className="text-2xl leading-tight outline-none lg:text-4xl">Check your email</h1>
       <p className="wrap-anywhere">If {sentTo} is new here, we’ve sent it a link. Open the link to finish creating your account.</p>
       <ResendEmail email={sentTo} />
       <p>Already have an account? {signIn}</p>
@@ -49,7 +49,7 @@ export function SignupPage() {
   return (
     <Card className="mx-auto grid max-w-md p-6 md:p-8 gap-6">
       <div className="grid gap-2">
-        <h1 className="text-3xl leading-tight lg:text-5xl">Create an account</h1>
+        <h1 className="text-2xl leading-tight lg:text-4xl">Create an account</h1>
         <p>We’ll email you a link to confirm your address. We only use your email for your account.</p>
       </div>
       <form onSubmit={submit} className="grid gap-4">
