@@ -9,10 +9,14 @@ import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { verifyPayment } from './payment'
 
+const cash = { title: 'Order placed', text: 'You’re paying for this order in cash when it arrives.' }
 const words: Record<OrderStatus, { title: string; text: string }> = {
   paid: { title: 'Payment received', text: 'Thank you. Khalti has confirmed your payment and your order is placed.' },
   pending: { title: 'Payment not confirmed yet', text: 'Khalti hasn’t confirmed a payment for this order. If you’ve just paid, wait a minute and check again. Please don’t pay twice.' },
   failed: { title: 'Payment didn’t go through', text: 'The payment was cancelled or ran out of time, so nothing was ordered. To try again, add the products to your cart and check out.' },
+  placed: cash,
+  delivered: cash,
+  cancelled: { title: 'Order cancelled', text: 'This order was cancelled, so there’s nothing to pay.' },
 }
 
 /**

@@ -9,6 +9,8 @@ import { AdminPage } from '@/features/admin/AdminPage'
 import { RequireAdmin, useIsAdmin } from '@/features/admin/admin'
 import { DashboardPage } from '@/features/admin/DashboardPage'
 import { ProductFormPage } from '@/features/admin/ProductFormPage'
+import { OurOrdersPage } from '@/features/admin/OurOrdersPage'
+import { SellerMoneyPage } from '@/features/admin/SellerMoneyPage'
 import { ShopsPage } from '@/features/admin/ShopsPage'
 import { AccountPage } from '@/features/auth/AccountPage'
 import { AuthProvider, RequireLogin, useAuth } from '@/features/auth/auth'
@@ -28,6 +30,7 @@ import { categories, isSample, shopName } from '@/features/catalog/shop-data'
 import { CheckoutPage } from '@/features/checkout/CheckoutPage'
 import { ReturnPage } from '@/features/checkout/ReturnPage'
 import { RequireShop, SellerProductForm, SellerProducts } from '@/features/seller/RequireShop'
+import { SellerOrdersPage } from '@/features/seller/SellerOrdersPage'
 import { SellPage } from '@/features/seller/SellPage'
 import { OrderPage } from '@/features/orders/OrderPage'
 import { OrdersPage } from '@/features/orders/OrdersPage'
@@ -108,6 +111,7 @@ function Shell() {
           <Route path="orders" element={<RequireLogin><OrdersPage /></RequireLogin>} />
           <Route path="orders/:id" element={<RequireLogin><OrderPage /></RequireLogin>} />
           <Route path="sell" element={<RequireLogin><SellPage /></RequireLogin>} />
+          <Route path="sell/orders" element={<RequireLogin><SellerOrdersPage /></RequireLogin>} />
           <Route path="sell" element={<RequireLogin><RequireShop /></RequireLogin>}>
             <Route path="products" element={<SellerProducts />} />
             <Route path="new" element={<SellerProductForm />} />
@@ -117,6 +121,8 @@ function Shell() {
             <Route index element={<AdminPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="shops" element={<ShopsPage />} />
+            <Route path="orders" element={<OurOrdersPage />} />
+            <Route path="payments" element={<SellerMoneyPage />} />
             <Route path="new" element={<ProductFormPage />} />
             <Route path="product/:id" element={<ProductFormPage />} />
           </Route>

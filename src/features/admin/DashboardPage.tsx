@@ -30,6 +30,8 @@ export function DashboardPage() {
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin">Manage products</Link></Button>
           <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/shops">Manage shops</Link></Button>
+          <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/orders">Orders to send</Link></Button>
+          <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/payments">Seller payments</Link></Button>
           <Button variant="outline" className="border-transparent text-foreground" onClick={() => setVersion((n) => n + 1)}>Refresh</Button>
         </div>
       </div>
@@ -44,8 +46,8 @@ function Summary({ data, onChange }: { data: Dashboard; onChange: () => void }) 
   return (
     <div className="grid gap-6">
       <dl className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-4">
-        <Figure icon={Banknote} tint="bg-success/10 text-success" label="Sales this month" value={formatNpr(data.month_paisa)} note={`${formatNpr(data.sales_paisa)} in total`} />
-        <Figure icon={ReceiptText} tint="bg-brand/10 text-brand" label="Paid orders" value={data.paid} note={`${data.pending} waiting for payment`} />
+        <Figure icon={Banknote} tint="bg-success/10 text-success" label="Your sales this month" value={formatNpr(data.month_paisa)} note={`${formatNpr(data.sales_paisa)} in total. Sellers sold ${formatNpr(data.sellers_month_paisa)} this month`} />
+        <Figure icon={ReceiptText} tint="bg-brand/10 text-brand" label="Finished orders" value={data.paid} note={`${data.waiting} waiting for delivery, ${data.pending} for online payment`} />
         <Figure icon={PackageMinus} tint="bg-destructive/10 text-destructive" label="Low or sold out" value={data.low_stock.length} note="Products with 5 or fewer left" />
         <Figure icon={Star} tint="bg-warning/10 text-warning" label="Average rating" value={data.average === null ? 'None yet' : `${data.average.toFixed(1)} of 5`} note={`${data.reviews} ${data.reviews === 1 ? 'review' : 'reviews'}`} />
       </dl>
@@ -57,7 +59,7 @@ function Summary({ data, onChange }: { data: Dashboard; onChange: () => void }) 
       )}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Panel title="Running low">
-          {data.low_stock.length === 0 ? <p>Every product has more than 5 left.</p> : (
+          {data.low_stock.length === 0 ? <p>Each of your products has more than 5 left.</p> : (
             <Rows>{data.low_stock.map((p) => (
               <Row key={p.id}>
                 <span className="min-w-0 wrap-anywhere">{p.name}<br /><span className={p.stock < 1 ? 'text-destructive' : 'text-muted-foreground'}>{p.stock < 1 ? 'Sold out' : `${p.stock} left`}</span></span>

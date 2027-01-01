@@ -5,10 +5,13 @@ import { supabase } from '@/lib/supabase'
  * only their own orders and items (supabase/schema.sql), whatever this asks for.
  */
 
-export type OrderStatus = 'pending' | 'paid' | 'failed'
+/** The first three are for Khalti, the others for cash on delivery. */
+export type OrderStatus = 'pending' | 'paid' | 'failed' | 'placed' | 'delivered' | 'cancelled'
+
+export const isCash = ({ status }: { status: OrderStatus }) => status === 'placed' || status === 'delivered' || status === 'cancelled'
 
 /** The name and price are the ones saved at the time of purchase, not today's. */
-export type OrderItem = { id: string; product_name: string; unit_price_paisa: number; quantity: number }
+export type OrderItem = { id: string; product_name: string; unit_price_paisa: number; quantity: number; /** Used for cash orders: each shop finishes its own items */ state: 'open' | 'delivered' | 'cancelled' }
 
 export type Order = {
   id: string
@@ -16,6 +19,11 @@ export type Order = {
   status: OrderStatus
   transaction_id: string | null
   created_at: string
+  /** Where it goes. Empty on orders made before checkout asked */
+  recipient: string
+  phone: string
+  email: string
+  address: string
   order_items: OrderItem[]
 }
 
@@ -23,7 +31,7 @@ function orders() {
   if (!supabase) throw new Error('Supabase is not set up')
   return supabase
     .from('orders')
-    .select('id, total_paisa, status, transaction_id, created_at, order_items(id, product_name, unit_price_paisa, quantity)')
+    .select('id, total_paisa, status, transaction_id, created_at, recipient, phone, email, address, order_items(id, product_name, unit_price_paisa, quantity, state)')
     .order('product_name', { referencedTable: 'order_items' })
     .abortSignal(AbortSignal.timeout(15000))
 }

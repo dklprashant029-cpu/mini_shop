@@ -1,6 +1,6 @@
 # Read this first
 
-The catalogue, cart, database, login, admin and My orders pages are built with sample products. Checkout is built but waits for a Khalti sandbox key and [003-checkout.sql](../supabase/003-checkout.sql).
+The catalogue, cart, database, login, admin and My orders pages are built with sample products. Customers pay cash on delivery; see [checkout](features/checkout.md). Khalti is built but hidden.
 Run `npm install` once, fill in `.env.local` (see [Architecture](ARCHITECTURE.md)), then `npm run dev`.
 
 1. Students start with [today's checklist](../STUDENT_SETUP.md).

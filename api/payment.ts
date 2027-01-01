@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 /*
- * Starts and verifies Khalti SANDBOX payments. Runs only on the server: it holds the secret keys.
+ * Places cash orders, and starts and verifies Khalti SANDBOX payments. Runs only on the server: it holds the secret keys.
  * The browser sends product IDs, quantities and the total it showed. Prices, stock and the
  * payment's result always come from the database and Khalti.
  */
@@ -23,8 +23,7 @@ type Database = NonNullable<ReturnType<typeof connect>>
 
 export async function POST(request: Request): Promise<Response> {
   const db = connect()
-  const khaltiKey = process.env.KHALTI_SECRET_KEY
-  if (!db || !khaltiKey || !process.env.SHOP_URL) {
+  if (!db) {
     console.error('Payment settings are missing: see .env.example')
     return refuse(503, 'not_ready')
   }
@@ -36,6 +35,9 @@ export async function POST(request: Request): Promise<Response> {
 
   const body = await request.json().catch(() => null) as Json | null
   try {
+    if (body?.action === 'cash') return await orderWithCash(db, data.user.id, body)
+    const khaltiKey = process.env.KHALTI_SECRET_KEY
+    if (!khaltiKey || !process.env.SHOP_URL) return refuse(503, 'not_ready')
     if (body?.action === 'start') return await start(db, khaltiKey, data.user.id, body)
     if (body?.action === 'verify') return await verify(db, khaltiKey, data.user.id, body)
   } catch (problem) {
@@ -69,16 +71,48 @@ function readItems(value: unknown): Item[] | null {
   return good ? value.map(({ id, quantity }) => ({ id, quantity })) : null
 }
 
-async function start(db: Database, key: string, userId: string, body: Json) {
+/** Checked again, and trimmed, by place_order in the database. */
+function readDelivery({ recipient, phone, email, address }: Json) {
+  const good = typeof recipient === 'string' && typeof phone === 'string' && typeof email === 'string' && typeof address === 'string'
+  return good && recipient.length <= 200 && phone.length <= 20 && email.length <= 300 && address.length <= 1000
+    ? { send_to: recipient, mobile: phone, mail: email, deliver_to: address } : null
+}
+
+/** What the browser asked for, or the reason it can't be used. */
+function readOrder(body: Json) {
   const items = readItems(body.items)
   const total = body.total_paisa
-  if (!items || !Number.isInteger(total) || (total as number) < 1 || (total as number) > 2147483647) return refuse(400, 'bad_request')
-  /* Khalti's own minimum */
-  if ((total as number) <= 1000) return refuse(400, 'too_small')
+  if (!items || !Number.isInteger(total) || (total as number) < 1 || (total as number) > 2147483647) return 'bad_request'
+  const delivery = readDelivery(body)
+  return delivery ? { wanted: items, expected_paisa: total as number, ...delivery } : 'address'
+}
 
-  const placed = await db.rpc('place_order', { buyer: userId, wanted: items, expected_paisa: total })
+/** place_order refuses with one of these words when the customer can do something about it. */
+const refusals: Record<string, number> = { unavailable: 409, changed: 409, too_many: 409, address: 400 }
+
+/** Cash on delivery: the order is placed and the stock taken at once. `request_key` makes sending it twice harmless. */
+async function orderWithCash(db: Database, userId: string, body: Json) {
+  const order = readOrder(body)
+  if (typeof order === 'string') return refuse(400, order)
+  if (typeof body.request_key !== 'string' || !uuid.test(body.request_key)) return refuse(400, 'bad_request')
+  const placed = await db.rpc('place_order', { buyer: userId, ...order, cash: true, request: body.request_key })
+  if (!placed.error) return reply(200, { order_id: placed.data })
+  const status = refusals[placed.error.message]
+  if (status) return refuse(status, placed.error.message)
+  throw placed.error
+}
+
+async function start(db: Database, key: string, userId: string, body: Json) {
+  const order = readOrder(body)
+  if (typeof order === 'string') return refuse(400, order)
+  const total = order.expected_paisa
+  /* Khalti's own minimum */
+  if (total <= 1000) return refuse(400, 'too_small')
+
+  const placed = await db.rpc('place_order', { buyer: userId, ...order, cash: false, request: null })
   if (placed.error) {
-    if (placed.error.message === 'unavailable' || placed.error.message === 'changed') return refuse(409, placed.error.message)
+    const status = refusals[placed.error.message]
+    if (status) return refuse(status, placed.error.message)
     throw placed.error
   }
   const id = placed.data as string
@@ -108,12 +142,18 @@ function isKhalti(address: string) {
   return protocol === 'https:' && hostname.endsWith('.khalti.com')
 }
 
-async function verify(db: Database, key: string, userId: string, body: Json) {
-  const id = body.order_id
-  if (typeof id !== 'string' || !uuid.test(id)) return refuse(404, 'not_found')
-  const { data: order, error } = await db.from('orders').select('id, total_paisa, status, pidx').eq('id', id).eq('user_id', userId).maybeSingle()
+/** The order, only if this customer made it. */
+async function findOrder(db: Database, userId: string, id: unknown) {
+  if (typeof id !== 'string' || !uuid.test(id)) return null
+  const { data, error } = await db.from('orders').select('id, total_paisa, status, pidx').eq('id', id).eq('user_id', userId).maybeSingle()
   if (error) throw error
+  return data
+}
+
+async function verify(db: Database, key: string, userId: string, body: Json) {
+  const order = await findOrder(db, userId, body.order_id)
   if (!order) return refuse(404, 'not_found')
+  const id = order.id
   if (order.status !== 'pending' || !order.pidx) return reply(200, { status: order.status })
 
   const answer = await khalti(key, 'lookup/', { pidx: order.pidx })

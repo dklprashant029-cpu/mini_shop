@@ -32,6 +32,14 @@ Use one Vercel function at /api/payment with start and verify actions.
     Recheck stock under lock and flag any paid stock conflict for manual review.
     Keep uncertain results pending and mark only confirmed failures failed.
 
+## Cash on delivery
+
+This is how customers pay for now. Checkout asks for a name, mobile number, email and address.
+The order is placed and the stock taken at once, with the same price and stock checks as above.
+Each order carries a key from the browser, so sending it twice makes one order. An account can have 5 cash orders waiting.
+Each shop delivers its own items and keeps the cash. It marks them delivered, or cancels them, which puts them back in stock.
+Khalti is offered as well when VITE_ONLINE_PAYMENT is on and KHALTI_SECRET_KEY is set.
+
 ## Acceptance checklist
 
 - [ ] Review and payment return screens work at 360px and on desktop.

@@ -7,7 +7,12 @@ type OrderLine = { id: string; total_paisa: number; status: OrderStatus; created
 export type Dashboard = {
   sales_paisa: number
   month_paisa: number
+  /** Sold by other shops this month. The two above are our own products only */
+  sellers_month_paisa: number
+  /** Paid online, or delivered and paid in cash */
   paid: number
+  /** Cash orders still to be delivered */
+  waiting: number
   pending: number
   reviews: number
   average: number | null
@@ -19,7 +24,7 @@ export type Dashboard = {
   latest_reviews: (Review & { product_name: string })[]
 }
 
-/** The database answers only admins (admin_dashboard in supabase/006-reviews-and-dashboard.sql). */
+/** The database answers only admins (admin_dashboard in supabase/011-seller-orders.sql). */
 export async function fetchDashboard(): Promise<Dashboard> {
   if (!supabase) throw new Error('Supabase is not set up')
   const { data, error } = await supabase.rpc('admin_dashboard').abortSignal(AbortSignal.timeout(15000))

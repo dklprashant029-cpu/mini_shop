@@ -20,12 +20,12 @@ export type Shop = {
 
 const columns = 'id, name, description, phone, status, reason, version, created_at'
 
-function db() {
+export function db() {
   if (!supabase) throw new Error('Supabase is not set up')
   return supabase
 }
 
-const wait = () => AbortSignal.timeout(15000)
+export const wait = () => AbortSignal.timeout(15000)
 
 /** The person's own shop, or null. Admins can read every shop, so it asks for the owner by ID. */
 export async function fetchMyShop(user: string) {
@@ -47,11 +47,12 @@ export class ShopError extends Error {}
 const words: Record<string, string> = {
   suspended: 'Your shop is suspended, so it can’t be changed.',
   name_locked: 'An approved shop keeps its name. Refresh the page to see the current one.',
-  changed: 'This shop has changed since you opened the page. Refresh it, then decide again.',
+  changed: 'Something has changed since you opened this page. Refresh it, then try again.',
   reason_needed: 'Write a reason first.',
+  too_much: 'That’s more than you owe this shop.',
 }
 
-async function call(name: string, values: object, otherwise: string) {
+export async function call(name: string, values: object, otherwise: string) {
   const { error } = await db().rpc(name, values).abortSignal(wait())
   if (!error) return
   console.warn('The shop was not saved:', error)

@@ -56,9 +56,11 @@ function Progress({ shop }: { shop: Shop }) {
       {shop.status === 'approved' && (
         <div className="flex flex-wrap gap-2">
           <Button asChild><Link to="/sell/products">My products</Link></Button>
+          <Button asChild variant="outline"><Link to="/sell/orders">Shop orders</Link></Button>
           <Button asChild variant="outline"><Link to={`/shops/${shop.id}`}>See your shop page</Link></Button>
         </div>
       )}
+      {shop.status === 'suspended' && <Button asChild variant="outline"><Link to="/sell/orders">Shop orders</Link></Button>}
       {shop.reason && <p className="whitespace-pre-line wrap-anywhere"><strong>Reason:</strong> {shop.reason}</p>}
     </Card>
   )

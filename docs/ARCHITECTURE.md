@@ -15,7 +15,10 @@
 | Order or receipt | /orders/:id | The customer who made it |
 | Open a shop | /sell | Signed-in users, their own shop only |
 | A seller's products | /sell/products, /sell/new and /sell/product/:id | Owners of an approved shop, their own products only |
+| A seller's orders and money | /sell/orders | Shop owners, their own items only |
 | Admin dashboard | /admin/dashboard | Admins |
+| Orders for our own products | /admin/orders | Admins |
+| What sellers are owed | /admin/payments | Admins |
 | Approve or suspend shops | /admin/shops | Admins |
 | Admin product list | /admin | Admins |
 | Add or edit a product | /admin/new and /admin/product/:id | Admins |
@@ -67,10 +70,11 @@ Store money as whole paisa (100 paisa = NPR 1).
 | --- | --- |
 | products | id, name, description, price_paisa, stock, image_path, image_alt, active, category, brand, works_with, shop_id (empty for our own) |
 | profiles | id (Auth user ID), role (customer or admin) |
-| orders | id, user_id, total_paisa, status, pidx (unique), transaction_id (unique), needs_review, created_at |
+| orders | id, user_id, total_paisa, status, pidx (unique), transaction_id (unique), needs_review, recipient, phone, email, address, request_key, created_at |
 | reviews | id, product_id, user_id, name, rating (1 to 5), comment, verified, created_at |
 | shops | id, owner_id (unique), name, description, phone, status (pending, approved, refused or suspended), reason, version, created_at |
-| order_items | id, order_id, product_id, product_name, unit_price_paisa, quantity |
+| order_items | id, order_id, product_id, product_name, unit_price_paisa, quantity, shop_id, commission_percent, state (open, delivered or cancelled) |
+| payouts | id, shop_id, paisa, note, created_at |
 
 Link orders.user_id to profiles.id.
 Link order_items to orders and products by their IDs.
@@ -94,6 +98,9 @@ These rules decide which rows a user can read or change.
 - Customers can delete their own review and admins can delete any.
 - A person can read only their own shop, and admins can read all. Writing goes through save_shop (the owner) and decide_shop (admins).
 - open_shops gives everyone the names and descriptions of approved shops, never their phone numbers.
+- my_shop_orders gives a seller the paid and cash orders holding their items, without anyone else's items, and our_orders gives admins the same for our own products. Nobody else gets a customer's address.
+- finish_order marks a shop's own items in a cash order delivered or cancelled.
+- Each sale keeps the commission it was made with. payouts is only a record of money sent by the owner, written through record_payout and remove_payout.
 - admin_dashboard gives admins totals without customer names or emails.
 
 ## Browser and server

@@ -8,12 +8,15 @@ import { PriceTag } from '@/features/catalog/components/PriceTag'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { OrderStatusBadge } from './components/OrderStatusBadge'
-import { fetchOrder, orderDate, orderNumber, type Order, type OrderStatus } from './orders'
+import { fetchOrder, isCash, orderDate, orderNumber, type Order, type OrderStatus } from './orders'
 
 const meaning: Record<OrderStatus, string> = {
   paid: 'We’ve confirmed your payment with Khalti.',
   pending: 'We haven’t confirmed a payment for this order.',
   failed: 'The payment didn’t go through, so this order won’t be sent.',
+  placed: 'Your order is placed. Pay in cash when it arrives.',
+  delivered: 'Your order has been delivered and paid for in cash.',
+  cancelled: 'This order was cancelled, so there’s nothing to pay.',
 }
 
 export function OrderPage() {
@@ -43,8 +46,9 @@ function NoOrder() {
 }
 
 function Receipt({ order }: { order: Order }) {
-  const title = `${order.status === 'paid' ? 'Receipt' : 'Order'} ${orderNumber(order)}`
+  const title = `${order.status === 'paid' || order.status === 'delivered' ? 'Receipt' : 'Order'} ${orderNumber(order)}`
   useTitle(title)
+  const due = order.order_items.reduce((sum, i) => (i.state === 'open' ? sum + i.unit_price_paisa * i.quantity : sum), 0)
   return (
     <div className="grid gap-4">
       <h1 className="text-3xl leading-tight lg:text-5xl">{title}</h1>
@@ -65,11 +69,23 @@ function Receipt({ order }: { order: Order }) {
                 <PriceTag paisa={item.unit_price_paisa * item.quantity} />
               </div>
               <p className="text-sm text-muted-foreground">{item.quantity} × <PriceTag paisa={item.unit_price_paisa} /></p>
+              {order.status === 'placed' && item.state !== 'open' && <p className={item.state === 'delivered' ? 'text-success' : 'text-destructive'}>{item.state === 'delivered' ? 'Delivered' : 'Cancelled by the shop'}</p>}
+              {order.status === 'delivered' && item.state === 'cancelled' && <p className="text-destructive">Cancelled by the shop</p>}
             </li>
           ))}
         </ul>
         <p className="flex flex-wrap items-baseline justify-between gap-x-4 py-4 text-xl"><span>Total</span><PriceTag paisa={order.total_paisa} /></p>
+        {isCash(order) && due > 0 && due !== order.total_paisa && <p className="flex flex-wrap items-baseline justify-between gap-x-4 border-t py-4"><span>Still to pay in cash</span><PriceTag paisa={due} /></p>}
       </Card>
+      {order.address && (
+        <div>
+          <h2 className="text-2xl">Delivery</h2>
+          <p className="mt-2 font-semibold wrap-anywhere">{order.recipient}</p>
+          <p className="whitespace-pre-line wrap-anywhere">{order.address}</p>
+          <p>{order.phone}</p>
+          <p className="wrap-anywhere">{order.email}</p>
+        </div>
+      )}
       {order.transaction_id && (
         <p className="text-sm text-muted-foreground wrap-anywhere">Khalti transaction: {order.transaction_id}</p>
       )}

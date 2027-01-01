@@ -10,7 +10,7 @@ Let people open their own shop on the site, like Daraz. Built in four steps: ope
 
 ## Data used
 
-The shops table, save_shop and decide_shop, products.shop_id and open_shops
+The shops table, save_shop and decide_shop, products.shop_id, open_shops, and the functions in 011-seller-orders.sql
 
 ## Rules
 
@@ -18,7 +18,8 @@ Each account has one shop. An admin approves it before it can sell, and can susp
 An approved shop keeps its name.
 Refusing and suspending need a reason, which the seller sees.
 Phone numbers are for the seller and admins only.
-Approved shops will list products without asking. Commission is 0% for now.
+Approved shops list products without asking. Commission is 0% for now and is set on `/admin/payments`.
+Customers pay the owner, who pays the sellers and records it. Paid orders marked needs_review aren't counted as owed until the owner sorts them out in the Table Editor.
 
 ## Acceptance checklist
 
@@ -28,4 +29,6 @@ Approved shops will list products without asking. Commission is 0% for now.
 - [ ] A seller cannot see another shop's hidden products, or change any product or photo that isn't theirs.
 - [ ] Suspending a shop hides its products and stops them being bought.
 - [ ] A seller cannot review their own product.
+- [ ] A seller sees only their own items in a shared order, and no order without their items.
+- [ ] A payment to a seller cannot be recorded twice or be more than is owed.
 - [ ] An approved seller cannot change the shop's name.
