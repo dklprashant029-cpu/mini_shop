@@ -50,55 +50,52 @@ function Results({ filters }: { filters: Filters }) {
 
   if (products.length === 0) return <p className="mt-6">There is nothing in the shop right now. Please check back later.</p>
   return (
-    <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-[15rem_1fr]">
-      <aside aria-label="Filters" className="hidden rounded-lg border bg-card p-4 shadow-card lg:block">{fields}</aside>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <p ref={status} role="status" tabIndex={-1} className="mr-auto font-bold outline-none">{count}</p>
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" className="lg:hidden"><SlidersHorizontal aria-hidden="true" />Filters{chips.length > 0 && ` (${chips.length})`}</Button>
-            </SheetTrigger>
-            <SheetContent className="w-full gap-0 bg-card sm:max-w-md">
-              <SheetHeader className="border-b pr-16">
-                <SheetTitle className="text-3xl font-normal">Filters</SheetTitle>
-                <SheetDescription role="status">{count}</SheetDescription>
-              </SheetHeader>
-              <div className="grow overflow-y-auto p-4">{fields}</div>
-              <SheetFooter className="border-t pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <SheetClose asChild><Button>Show {count}</Button></SheetClose>
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
-          <div role="group" aria-label="Layout" className="flex rounded-md border bg-card">
-            <Button variant="ghost" size="icon" className="aria-pressed:bg-muted aria-pressed:text-brand" aria-label="Grid" aria-pressed={!f.list} onClick={() => change({ ...f, list: false })}><LayoutGrid aria-hidden="true" /></Button>
-            <Button variant="ghost" size="icon" className="aria-pressed:bg-muted aria-pressed:text-brand" aria-label="List" aria-pressed={f.list} onClick={() => change({ ...f, list: true })}><List aria-hidden="true" /></Button>
-          </div>
-          <div className="flex w-full items-center gap-2 md:w-auto">
-            <label htmlFor={sortId} className="shrink-0">Sort by</label>
-            <NativeSelect id={sortId} value={f.sort} onChange={(e) => change({ ...f, sort: e.target.value as Sort })}>
-              {Object.entries(sorts).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </NativeSelect>
-          </div>
+    <div className="mt-6 grid grid-cols-1 gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <Button><SlidersHorizontal aria-hidden="true" />Filter{chips.length > 0 && ` (${chips.length})`}</Button>
+          </SheetTrigger>
+          <SheetContent side="left" overlayClassName="bg-foreground/40 duration-300 dark:bg-background/70" className="w-[calc(100%-3rem)] gap-0 bg-card data-[state=open]:duration-300 sm:max-w-sm">
+            <SheetHeader className="border-b pr-16">
+              <SheetTitle className="text-3xl font-normal">Filters</SheetTitle>
+              <SheetDescription role="status">{count}</SheetDescription>
+            </SheetHeader>
+            <div className="grow overflow-y-auto overscroll-contain p-4">{fields}</div>
+            <SheetFooter className="border-t pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <SheetClose asChild><Button>Show {count}</Button></SheetClose>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+        <p ref={status} role="status" tabIndex={-1} className="mr-auto font-bold outline-none">{count}</p>
+        <div role="group" aria-label="Layout" className="flex rounded-md border bg-card">
+          <Button variant="ghost" size="icon" className="aria-pressed:bg-muted aria-pressed:text-brand" aria-label="Grid" aria-pressed={!f.list} onClick={() => change({ ...f, list: false })}><LayoutGrid aria-hidden="true" /></Button>
+          <Button variant="ghost" size="icon" className="aria-pressed:bg-muted aria-pressed:text-brand" aria-label="List" aria-pressed={f.list} onClick={() => change({ ...f, list: true })}><List aria-hidden="true" /></Button>
         </div>
-        {chips.length > 0 && (
-          <div role="group" aria-label="Chosen filters" className="flex flex-wrap items-center gap-2">
-            {chips.map(({ label, rest }) => (
-              <Button key={label} variant="outline" className="max-w-full rounded-full whitespace-normal" aria-label={`Remove filter: ${label}`} onClick={() => drop(rest)}>
-                <span className="min-w-0 wrap-anywhere">{label}</span><X aria-hidden="true" />
-              </Button>
-            ))}
-            <Button variant="ghost" className="text-brand" onClick={clear}>Clear all</Button>
-          </div>
-        )}
-        {found.length === 0 ? <Nothing filters={f} onClear={clear} /> : (
-          <ul className={f.list ? 'grid gap-4' : 'grid gap-6 md:grid-cols-2 xl:grid-cols-3'}>
-            {found.map((p) => (
-              <li key={p.id} className="min-w-0"><ProductCard product={p} row={f.list} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>
-            ))}
-          </ul>
-        )}
+        <div className="flex w-full items-center gap-2 md:w-auto">
+          <label htmlFor={sortId} className="shrink-0">Sort by</label>
+          <NativeSelect id={sortId} value={f.sort} onChange={(e) => change({ ...f, sort: e.target.value as Sort })}>
+            {Object.entries(sorts).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </NativeSelect>
+        </div>
       </div>
+      {chips.length > 0 && (
+        <div role="group" aria-label="Chosen filters" className="flex flex-wrap items-center gap-2">
+          {chips.map(({ label, rest }) => (
+            <Button key={label} variant="outline" className="max-w-full rounded-full whitespace-normal" aria-label={`Remove filter: ${label}`} onClick={() => drop(rest)}>
+              <span className="min-w-0 wrap-anywhere">{label}</span><X aria-hidden="true" />
+            </Button>
+          ))}
+          <Button variant="ghost" className="text-brand" onClick={clear}>Clear all</Button>
+        </div>
+      )}
+      {found.length === 0 ? <Nothing filters={f} onClear={clear} /> : (
+        <ul className={f.list ? 'grid gap-4' : 'grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}>
+          {found.map((p) => (
+            <li key={p.id} className="min-w-0"><ProductCard product={p} row={f.list} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

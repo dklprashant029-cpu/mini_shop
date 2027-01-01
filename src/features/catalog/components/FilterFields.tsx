@@ -7,7 +7,7 @@ import type { Product } from '../types'
 
 const digits = (text: string) => { const found = text.replace(/\D/g, '').slice(0, 7); return found ? Number(found) : null }
 
-/** Every filter, for the side of the page on desktop and the panel on phones. A group appears only when some product could match it. */
+/** Every filter, for the panel that the Filter button opens. A group appears only when some product could match it. */
 export function FilterFields({ products, filters: f, rated, onChange }: { products: Product[]; filters: Filters; rated: boolean; onChange: (next: Filters) => void }) {
   const flip = (name: 'category' | 'brand' | 'device', id: string) =>
     onChange({ ...f, [name]: f[name].includes(id) ? f[name].filter((x) => x !== id) : [...f[name], id] })
