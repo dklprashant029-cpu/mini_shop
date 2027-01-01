@@ -32,11 +32,12 @@ import { ReturnPage } from '@/features/checkout/ReturnPage'
 import { RequireShop, SellerProductForm, SellerProducts } from '@/features/seller/RequireShop'
 import { SellerOrdersPage } from '@/features/seller/SellerOrdersPage'
 import { SellPage } from '@/features/seller/SellPage'
+import { useWaiting, WaitingCount, WaitingProvider } from '@/features/seller/waiting'
 import { OrderPage } from '@/features/orders/OrderPage'
 import { OrdersPage } from '@/features/orders/OrdersPage'
 
 export default function App() {
-  return <AuthProvider><ProductsProvider><CartProvider><Shell /></CartProvider></ProductsProvider></AuthProvider>
+  return <AuthProvider><ProductsProvider><CartProvider><WaitingProvider><Shell /></WaitingProvider></CartProvider></ProductsProvider></AuthProvider>
 }
 
 function Shell() {
@@ -182,9 +183,11 @@ function Footer() {
 function Nav({ className, isAdmin, onCart }: { className: string; isAdmin: boolean; onCart: () => void }) {
   const { count } = useCart()
   const { user } = useAuth()
+  const { shop, ours } = useWaiting()
   const { pathname, state } = useLocation()
   const signingIn = pathname === '/login' || pathname === '/signup'
   const item = 'flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-sm lg:min-h-11 lg:flex-none lg:flex-row lg:gap-2 lg:rounded-md lg:px-4 lg:font-semibold hover:underline underline-offset-4 aria-[current=page]:font-bold aria-[current=page]:text-brand lg:aria-[current=page]:bg-card lg:aria-[current=page]:shadow-xs'
+  const badge = 'absolute -top-2 left-3 lg:static'
   return (
     <nav aria-label="Main" className={className}>
       <NavLink to="/" end className={item}>
@@ -195,11 +198,11 @@ function Nav({ className, isAdmin, onCart }: { className: string; isAdmin: boole
       </button>
       {isAdmin && (
         <NavLink to="/admin/dashboard" className={item}>
-          <LayoutDashboard className="size-5" aria-hidden="true" />Dashboard
+          <span className="relative inline-flex items-center gap-1"><LayoutDashboard className="size-5" aria-hidden="true" /><WaitingCount count={ours} className={badge} /></span>Dashboard
         </NavLink>
       )}
       <NavLink to={user ? '/account' : '/login'} state={user ? undefined : signingIn ? state : { from: pathname }} className={item}>
-        <User className="size-5" aria-hidden="true" />{user ? 'Account' : 'Sign in'}
+        <span className="relative inline-flex items-center gap-1"><User className="size-5" aria-hidden="true" /><WaitingCount count={shop} className={badge} /></span>{user ? 'Account' : 'Sign in'}
       </NavLink>
     </nav>
   )

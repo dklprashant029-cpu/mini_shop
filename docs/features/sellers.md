@@ -16,6 +16,7 @@ The shops table, save_shop and decide_shop, products.shop_id, open_shops, and th
 
 Each account has one shop. An admin approves it before it can sell, and can suspend it later.
 An approved shop keeps its name.
+A number on Account (sellers) and Dashboard (admins) counts the cash orders still to be delivered, from waiting_orders(). It is checked every minute while the page is open.
 Refusing and suspending need a reason, which the seller sees.
 Phone numbers are for the seller and admins only.
 Approved shops list products without asking. Commission is 0% for now and is set on `/admin/payments`.

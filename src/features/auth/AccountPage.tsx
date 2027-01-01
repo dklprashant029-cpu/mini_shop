@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useIsAdmin } from '@/features/admin/admin'
 import { useCart } from '@/features/cart/cart'
+import { useWaiting, WaitingCount } from '@/features/seller/waiting'
 import { supabase } from '@/lib/supabase'
 import { useTitle } from '@/lib/use-title'
 import { explain, useAuth } from './auth'
@@ -12,6 +13,7 @@ export function AccountPage() {
   const { user } = useAuth()
   const { clear } = useCart()
   const { data: isAdmin } = useIsAdmin()
+  const { shop, ours } = useWaiting()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   useTitle('Your account')
@@ -32,7 +34,8 @@ export function AccountPage() {
       <p className="wrap-anywhere">You’re signed in as <strong>{user?.email}</strong>.</p>
       <Button asChild><Link to="/orders">My orders</Link></Button>
       <Button asChild variant="outline"><Link to="/sell">Sell your products</Link></Button>
-      {isAdmin && <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard</Link></Button>}
+      {shop !== null && <Button asChild variant="outline"><Link to="/sell/orders">Shop orders <WaitingCount count={shop} /></Link></Button>}
+      {isAdmin && <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard <WaitingCount count={ours} /></Link></Button>}
       {isAdmin && <Button asChild variant="outline"><Link to="/admin">Manage products</Link></Button>}
       {isAdmin && <Button asChild variant="outline"><Link to="/admin/shops">Manage shops</Link></Button>}
       <Button variant="outline" aria-disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</Button>

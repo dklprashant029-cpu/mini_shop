@@ -1,14 +1,19 @@
+import { useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { PriceTag } from '@/features/catalog/components/PriceTag'
 import { orderDate, orderNumber } from '@/features/orders/orders'
 import { FinishOrder } from './FinishOrder'
 import type { SoldOrder } from './sales'
+import { useWaiting } from './waiting'
 
 const says = { open: 'Collect the cash when you deliver.', delivered: 'Delivered, and paid in cash.', cancelled: 'Cancelled by the shop.', paid: 'Already paid online.' }
 const tint = { open: 'font-semibold text-warning', delivered: 'font-semibold text-success', cancelled: 'font-semibold text-destructive', paid: 'font-semibold text-success' }
 
 /** Orders to send, with who they go to. Unfinished ones come first. `ours` is for the admin's own products. */
 export function SoldOrders({ orders, ours = false, onDone }: { orders: SoldOrder[]; ours?: boolean; onDone: (message: string) => void }) {
+  const { refresh } = useWaiting()
+  /* The list loads again after an order is finished, so the number on the menu follows it */
+  useEffect(refresh, [orders, refresh])
   if (orders.length === 0) return <p>No orders yet. They’ll appear here with the address to send them to.</p>
   return (
     <ul className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">

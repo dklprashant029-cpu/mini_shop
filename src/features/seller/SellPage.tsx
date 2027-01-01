@@ -11,6 +11,7 @@ import { shopName } from '@/features/catalog/shop-data'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { ShopStatus } from './ShopStatus'
+import { useWaiting, WaitingCount } from './waiting'
 import { fetchMyShop, parseMobile, saveShop, ShopError, type Shop } from './shops'
 
 /** Where a signed-in person asks to open a shop, and sees how it is going. */
@@ -48,6 +49,7 @@ const news: Record<Shop['status'], ReactNode> = {
 }
 
 function Progress({ shop }: { shop: Shop }) {
+  const { shop: waiting } = useWaiting()
   return (
     <Card className="grid justify-items-start gap-2 p-4 md:p-6">
       <h2 className="text-2xl wrap-anywhere">{shop.name}</h2>
@@ -56,11 +58,11 @@ function Progress({ shop }: { shop: Shop }) {
       {shop.status === 'approved' && (
         <div className="flex flex-wrap gap-2">
           <Button asChild><Link to="/sell/products">My products</Link></Button>
-          <Button asChild variant="outline"><Link to="/sell/orders">Shop orders</Link></Button>
+          <Button asChild variant="outline"><Link to="/sell/orders">Shop orders <WaitingCount count={waiting} /></Link></Button>
           <Button asChild variant="outline"><Link to={`/shops/${shop.id}`}>See your shop page</Link></Button>
         </div>
       )}
-      {shop.status === 'suspended' && <Button asChild variant="outline"><Link to="/sell/orders">Shop orders</Link></Button>}
+      {shop.status === 'suspended' && <Button asChild variant="outline"><Link to="/sell/orders">Shop orders <WaitingCount count={waiting} /></Link></Button>}
       {shop.reason && <p className="whitespace-pre-line wrap-anywhere"><strong>Reason:</strong> {shop.reason}</p>}
     </Card>
   )

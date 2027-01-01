@@ -10,6 +10,8 @@ export type SoldOrder = { id: string; created_at: string; recipient: string; pho
 export type Payout = { id: string; paisa: number; note: string; created_at: string }
 /** `sales_paisa` was paid online, to the owner. `cash_paisa` was collected by the seller */
 export type Money = { sales_paisa: number; cash_paisa: number; commission_paisa: number; sent_paisa: number; owed_paisa: number; payouts: Payout[] }
+/** Null where the person has no shop, or isn’t an admin */
+export type Waiting = { shop: number | null; ours: number | null }
 export type ShopMoney = Money & { id: string; name: string; phone: string }
 
 async function read<T>(name: string): Promise<T> {
@@ -24,6 +26,9 @@ export const fetchMySales = () => read<(Money & { orders: SoldOrder[] }) | null>
 export const fetchOurOrders = () => read<SoldOrder[]>('our_orders')
 /** What every seller has sold and is owed. Admins only. */
 export const fetchSellerMoney = () => read<{ commission_percent: number; shops: ShopMoney[] }>('seller_money')
+
+/** Only how many cash orders are still to be delivered (supabase/013-waiting-orders.sql). */
+export const fetchWaiting = () => read<Waiting>('waiting_orders')
 
 /** Ends the cash order's items that are this seller's, or our own if `ours`. */
 export const finishOrder = ({ id }: SoldOrder, ours: boolean, result: 'delivered' | 'cancelled') =>

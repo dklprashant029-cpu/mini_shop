@@ -10,6 +10,7 @@ import { orderDate, orderNumber } from '@/features/orders/orders'
 import { DeleteReview } from '@/features/reviews/components/DeleteReview'
 import { Stars } from '@/features/reviews/components/Stars'
 import { reviewDate } from '@/features/reviews/reviews'
+import { useWaiting, WaitingCount } from '@/features/seller/waiting'
 import { formatNpr } from '@/lib/money'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
@@ -19,6 +20,7 @@ import { fetchDashboard, type Dashboard } from './dashboard'
 export function DashboardPage() {
   const [version, setVersion] = useState(0)
   const { data, failed, retry } = useLoaded(String(version), fetchDashboard)
+  const { ours } = useWaiting()
   useTitle('Dashboard')
   return (
     <>
@@ -30,7 +32,7 @@ export function DashboardPage() {
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin">Manage products</Link></Button>
           <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/shops">Manage shops</Link></Button>
-          <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/orders">Orders to send</Link></Button>
+          <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/orders">Orders to send <WaitingCount count={ours} /></Link></Button>
           <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/payments">Seller payments</Link></Button>
           <Button variant="outline" className="border-transparent text-foreground" onClick={() => setVersion((n) => n + 1)}>Refresh</Button>
         </div>
