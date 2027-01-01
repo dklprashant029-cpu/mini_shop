@@ -9,6 +9,7 @@ import { AdminPage } from '@/features/admin/AdminPage'
 import { RequireAdmin, useIsAdmin } from '@/features/admin/admin'
 import { DashboardPage } from '@/features/admin/DashboardPage'
 import { ProductFormPage } from '@/features/admin/ProductFormPage'
+import { ShopsPage } from '@/features/admin/ShopsPage'
 import { AccountPage } from '@/features/auth/AccountPage'
 import { AuthProvider, RequireLogin, useAuth } from '@/features/auth/auth'
 import { LoginPage } from '@/features/auth/LoginPage'
@@ -25,6 +26,7 @@ import { ProductsProvider, useProducts } from '@/features/catalog/products'
 import { categories, isSample, shopName } from '@/features/catalog/shop-data'
 import { CheckoutPage } from '@/features/checkout/CheckoutPage'
 import { ReturnPage } from '@/features/checkout/ReturnPage'
+import { SellPage } from '@/features/seller/SellPage'
 import { OrderPage } from '@/features/orders/OrderPage'
 import { OrdersPage } from '@/features/orders/OrdersPage'
 
@@ -102,9 +104,11 @@ function Shell() {
           <Route path="checkout/return" element={<RequireLogin><ReturnPage /></RequireLogin>} />
           <Route path="orders" element={<RequireLogin><OrdersPage /></RequireLogin>} />
           <Route path="orders/:id" element={<RequireLogin><OrderPage /></RequireLogin>} />
+          <Route path="sell" element={<RequireLogin><SellPage /></RequireLogin>} />
           <Route path="admin" element={<RequireLogin><RequireAdmin /></RequireLogin>}>
             <Route index element={<AdminPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="shops" element={<ShopsPage />} />
             <Route path="new" element={<ProductFormPage />} />
             <Route path="product/:id" element={<ProductFormPage />} />
           </Route>
@@ -153,6 +157,7 @@ function Footer() {
           <li><Link to="/" className={link}>Browse the shop</Link></li>
           <li><Link to="/orders" className={link}>Your orders</Link></li>
           <li><Link to="/account" className={link}>Your account</Link></li>
+          <li><Link to="/sell" className={link}>Open your shop</Link></li>
         </ul>
       </div>
     </footer>

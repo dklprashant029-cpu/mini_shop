@@ -29,6 +29,7 @@ export function DashboardPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin">Manage products</Link></Button>
+          <Button asChild variant="outline" className="border-transparent text-foreground"><Link to="/admin/shops">Manage shops</Link></Button>
           <Button variant="outline" className="border-transparent text-foreground" onClick={() => setVersion((n) => n + 1)}>Refresh</Button>
         </div>
       </div>

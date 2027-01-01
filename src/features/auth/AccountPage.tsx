@@ -31,8 +31,10 @@ export function AccountPage() {
       <h1 className="text-3xl leading-tight lg:text-5xl">Your account</h1>
       <p className="wrap-anywhere">You’re signed in as <strong>{user?.email}</strong>.</p>
       <Button asChild><Link to="/orders">My orders</Link></Button>
+      <Button asChild variant="outline"><Link to="/sell">Sell your products</Link></Button>
       {isAdmin && <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard</Link></Button>}
       {isAdmin && <Button asChild variant="outline"><Link to="/admin">Manage products</Link></Button>}
+      {isAdmin && <Button asChild variant="outline"><Link to="/admin/shops">Manage shops</Link></Button>}
       <Button variant="outline" aria-disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</Button>
       <p className="text-sm text-muted-foreground">Signing out also empties the cart on this device.</p>
       {problem && <p role="alert" className="text-destructive">{problem}</p>}

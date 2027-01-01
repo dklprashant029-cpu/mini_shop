@@ -1,0 +1,28 @@
+# Sellers
+
+## Goal
+
+Let people open their own shop on the site, like Daraz. Built in four steps: open a shop, list products, show shops to buyers, seller orders.
+
+## Screens
+
+`/sell` for the seller and `/admin/shops` for admins
+
+## Data used
+
+The shops table, save_shop and decide_shop
+
+## Rules
+
+Each account has one shop. An admin approves it before it can sell, and can suspend it later.
+An approved shop keeps its name.
+Refusing and suspending need a reason, which the seller sees.
+Phone numbers are for the seller and admins only.
+Approved shops will list products without asking. Commission is 0% for now.
+
+## Acceptance checklist
+
+- [ ] The form and the list fit without sideways scrolling at 360px and on desktop.
+- [ ] A customer cannot read, change or approve someone else's shop.
+- [ ] A refused seller sees the reason and can send the shop again.
+- [ ] An approved seller cannot change the shop's name.

@@ -38,6 +38,7 @@ export function AdminPage() {
         <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl leading-tight lg:text-5xl">Manage products</h1>
         <div className="flex flex-wrap gap-2">
           <Button asChild><Link to="/admin/new">Add a product</Link></Button>
+          <Button asChild variant="outline"><Link to="/admin/shops">Manage shops</Link></Button>
           <Button asChild variant="outline"><Link to="/admin/dashboard">Dashboard</Link></Button>
         </div>
       </div>

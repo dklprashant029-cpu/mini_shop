@@ -12,7 +12,9 @@
 | Payment return | /checkout/return | Signed-in users, their own orders only |
 | My orders | /orders | Signed-in users, their own orders only |
 | Order or receipt | /orders/:id | The customer who made it |
+| Open a shop | /sell | Signed-in users, their own shop only |
 | Admin dashboard | /admin/dashboard | Admins |
+| Approve or suspend shops | /admin/shops | Admins |
 | Admin product list | /admin | Admins |
 | Add or edit a product | /admin/new and /admin/product/:id | Admins |
 
@@ -32,6 +34,7 @@ src/
     checkout/    Review and payment return
     orders/      Customer receipts
     reviews/     Star ratings and comments
+    seller/      Opening a shop
   components/ui/ Shared shadcn controls
   lib/           Supabase client and money helpers
 api/
@@ -64,6 +67,7 @@ Store money as whole paisa (100 paisa = NPR 1).
 | profiles | id (Auth user ID), role (customer or admin) |
 | orders | id, user_id, total_paisa, status, pidx (unique), transaction_id (unique), needs_review, created_at |
 | reviews | id, product_id, user_id, name, rating (1 to 5), comment, verified, created_at |
+| shops | id, owner_id (unique), name, description, phone, status (pending, approved, refused or suspended), reason, version, created_at |
 | order_items | id, order_id, product_id, product_name, unit_price_paisa, quantity |
 
 Link orders.user_id to profiles.id.
@@ -85,6 +89,7 @@ These rules decide which rows a user can read or change.
 - Only trusted server code can write orders and items.
 - Everyone can read reviews, but not which account wrote one. A customer has one review per product, written through save_review.
 - Customers can delete their own review and admins can delete any.
+- A person can read only their own shop, and admins can read all. Writing goes through save_shop (the owner) and decide_shop (admins).
 - admin_dashboard gives admins totals without customer names or emails.
 
 ## Browser and server
