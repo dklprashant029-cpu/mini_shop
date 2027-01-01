@@ -18,3 +18,13 @@ They show similar items, not the exact products, so replace them with your own p
 | smartwatch.jpg (cropped) | pratik prasad | [Photo](https://unsplash.com/photos/a-watch-with-a-black-face-FPEBZJLD8Rs) |
 | usb-c-cable.jpg (cropped) | Maxence Pira | [Photo](https://unsplash.com/photos/a-close-up-of-a-white-cable-on-a-white-surface-OJJhibC7cEM) |
 | power-bank.jpg (cropped) | Markus Winkler | [Photo](https://unsplash.com/photos/white-and-blue-coated-wires-UP_RojtnvTU) |
+
+These have more photos in public/products/more/, all of the same item. Where there are fewer sources than photos, the others are close-ups cut from them. The microphone shows its maker's name, Fifine.
+
+| Files | Photographer | Sources |
+| --- | --- | --- |
+| magnetic-wireless-charger*.jpg (cropped) | Studio Proper | [1](https://unsplash.com/photos/0wxXq4bdVWc), [2](https://unsplash.com/photos/CWWa6f1EB5g), [3](https://unsplash.com/photos/0FIvDd0iFm8), [4](https://unsplash.com/photos/4YO-4KGnPEM) |
+| magnetic-charging-stand*.jpg (cropped) | Studio Proper | [1](https://unsplash.com/photos/p4hFGyFD9Mc), [2](https://unsplash.com/photos/wb8dL_JlHXc) |
+| wireless-headphones*.jpg (cropped) | Marilia Castelli | [1](https://unsplash.com/photos/Fbyi0A1e13U), [2](https://unsplash.com/photos/oI12I5ZrBbo), [3](https://unsplash.com/photos/fJrj9fK3uPE) |
+| backlit-keyboard*.jpg (cropped) | Michelle Ding | [1](https://unsplash.com/photos/50uD7HzOLW8), [2](https://unsplash.com/photos/sfKigQv7viY), [3](https://unsplash.com/photos/c7yBhz9XTIs) |
+| usb-desk-microphone*.jpg (cropped) | James Jeremy Beckers | [1](https://unsplash.com/photos/-SHpB3ruTQc), [2](https://unsplash.com/photos/S7LjPdDlB4s) |

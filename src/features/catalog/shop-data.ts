@@ -12,7 +12,7 @@ export const returnDays = 15
 export const returnPolicy = `Return it within ${returnDays} days if it arrives damaged or isn’t what you ordered.`
 
 /** How customers reach the shop, shown on the Help page. Hidden while empty: only the owner can fill these in */
-export const contact = { phone: '', email: '', hours: '' }
+export const contact = { phone: '+977 976-9319029', email: '', hours: 'The shop is online, so you can order at any time.' }
 
 /* The ids are saved with each product and used in addresses, so change only the labels */
 type Kind = { id: string; label: string; icon: LucideIcon }
