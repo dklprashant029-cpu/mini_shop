@@ -6,11 +6,11 @@ Let people open their own shop on the site, like Daraz. Built in four steps: ope
 
 ## Screens
 
-`/sell`, `/sell/products` and its forms for the seller, and `/admin/shops` for admins
+`/sell`, `/sell/products` and its forms for the seller, `/admin/shops` for admins, and `/shops/:id` with "Sold by" on every product for customers
 
 ## Data used
 
-The shops table, save_shop and decide_shop, and products.shop_id
+The shops table, save_shop and decide_shop, products.shop_id and open_shops
 
 ## Rules
 

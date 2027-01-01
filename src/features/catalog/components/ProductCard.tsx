@@ -6,6 +6,7 @@ import { RatingLine } from '@/features/reviews/components/Stars'
 import type { Rating } from '@/features/reviews/reviews'
 import type { Product } from '../types'
 import { PriceTag } from './PriceTag'
+import { SoldBy } from './SoldBy'
 import { StockBadge } from './StockBadge'
 
 /** `rating` is null when nobody has reviewed the product, and missing when that isn't known. The name's link is stretched over the whole card; the button sits above it. `row` puts the photo beside the words. */
@@ -20,7 +21,10 @@ export function ProductCard({ product, rating, row, onAdd }: { product: Product;
           </h2>
           <StockBadge stock={product.stock} />
         </div>
-        {rating ? <RatingLine {...rating} /> : rating === null && <p className="text-sm text-muted-foreground">No reviews yet</p>}
+        <div className="grid gap-1">
+          <SoldBy product={product} />
+          {rating ? <RatingLine {...rating} /> : rating === null && <p className="text-sm text-muted-foreground">No reviews yet</p>}
+        </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
           <span className="text-lg"><PriceTag paisa={product.price_paisa} /></span>
           {onAdd && (

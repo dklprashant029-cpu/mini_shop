@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { Field, LongField } from '@/components/Field'
@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Waiting } from '@/features/admin/admin'
 import { useAuth } from '@/features/auth/auth'
+import { useProducts } from '@/features/catalog/products'
 import { shopName } from '@/features/catalog/shop-data'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
@@ -18,6 +19,9 @@ export function SellPage() {
   const id = user?.id ?? ''
   const { data: shop, loading, failed, retry } = useLoaded(id, () => fetchMyShop(id))
   const heading = useRef<HTMLHeadingElement>(null)
+  const { reload } = useProducts()
+  /* So the shop's public page knows it is open, or has changed, without a refresh */
+  useEffect(() => { if (shop?.status === 'approved') reload() }, [shop?.id, shop?.status, shop?.version])
   const title = shop ? 'Your shop' : 'Open your shop'
   useTitle(title)
   return (
@@ -49,7 +53,12 @@ function Progress({ shop }: { shop: Shop }) {
       <h2 className="text-2xl wrap-anywhere">{shop.name}</h2>
       <ShopStatus status={shop.status} />
       <p>{news[shop.status]}</p>
-      {shop.status === 'approved' && <Button asChild><Link to="/sell/products">My products</Link></Button>}
+      {shop.status === 'approved' && (
+        <div className="flex flex-wrap gap-2">
+          <Button asChild><Link to="/sell/products">My products</Link></Button>
+          <Button asChild variant="outline"><Link to={`/shops/${shop.id}`}>See your shop page</Link></Button>
+        </div>
+      )}
       {shop.reason && <p className="whitespace-pre-line wrap-anywhere"><strong>Reason:</strong> {shop.reason}</p>}
     </Card>
   )
@@ -103,7 +112,7 @@ function ShopForm({ shop, onSaved }: { shop: Shop | null; onSaved: () => void })
     <form onSubmit={submit} noValidate className="grid gap-6">
       <Field label="Shop name" name="name" autoComplete="off" maxLength={40} readOnly={locked} defaultValue={shop?.name} error={problems.name}
         hint={locked ? 'An approved shop keeps its name.' : 'Customers will see this. It can’t be changed once your shop is approved.'} />
-      <LongField label="What you sell" name="description" rows={4} maxLength={500} defaultValue={shop?.description} error={problems.description} />
+      <LongField label="What you sell" name="description" hint="Customers will see this on your shop page." rows={4} maxLength={500} defaultValue={shop?.description} error={problems.description} />
       <Field label="Mobile number" name="phone" type="tel" autoComplete="tel" defaultValue={shop?.phone} error={problems.phone} hint="Only for us, to contact you about your shop. Customers won’t see it." />
       {failure && <p role="alert" className="text-destructive">{failure}</p>}
       <Button type="submit" className="md:justify-self-start md:px-8" aria-disabled={busy}>

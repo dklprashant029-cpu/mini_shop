@@ -18,5 +18,8 @@ export type Product = {
   shop_id: string | null
 }
 
+/** What everyone may know about a seller's shop */
+export type Seller = { id: string; name: string; description: string }
+
 /** Fills in the newer details, for a catalogue saved on a phone before they existed. */
 export const complete = (p: Partial<Product>) => ({ category: '', brand: '', works_with: [], created_at: '', shop_id: null, ...p }) as Product

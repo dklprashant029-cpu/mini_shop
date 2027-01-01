@@ -2,21 +2,28 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { keepPhotos, readSaved, saveCatalogue } from './offline'
-import { complete, type Product } from './types'
+import { complete, type Product, type Seller } from './types'
 
 /** Rejects if the shop can't be reached, so the page can offer another try. */
-async function fetchProducts(): Promise<Product[]> {
+async function fetchCatalogue(): Promise<{ products: Product[]; shops: Seller[] }> {
   if (!supabase) throw new Error('Supabase is not set up')
   if (!navigator.onLine) throw new Error('No internet connection')
-  const { data, error } = await supabase
+  const openShops = supabase.rpc('open_shops').abortSignal(AbortSignal.timeout(15000))
+  const list = supabase
     .from('products')
     .select('*') /* everything in this table is public */
     .eq('active', true)
     .order('name')
     .abortSignal(AbortSignal.timeout(15000))
     .returns<Product[]>()
+  const [{ data, error }, open] = await Promise.all([list, openShops])
   if (error) throw error
-  return data.map((p) => ({ ...complete(p), image_path: photoUrl(p.image_path) }))
+  /* Without the shops we couldn't say who sells these */
+  if (open.error && data.some((p) => p.shop_id)) throw open.error
+  const shops: Seller[] = open.data ?? []
+  /* Admins are also given a suspended shop's products. They should see the same shop as customers */
+  const products = data.map(complete).filter((p) => !p.shop_id || shops.some((s) => s.id === p.shop_id))
+  return { products: products.map((p) => ({ ...p, image_path: photoUrl(p.image_path) })), shops }
 }
 
 /** A path starting with / is a file in public/; anything else is an uploaded photo. */
@@ -25,7 +32,7 @@ export function photoUrl(path: string) {
 }
 
 /** `savedAt` is set while the shop can't be reached and these are the products saved on this device at that time. */
-type Products = { products: Product[]; savedAt: number | null; status: 'loading' | 'ready' | 'failed'; busy: boolean; retry: () => void; reload: () => void }
+type Products = { products: Product[]; shops: Seller[]; savedAt: number | null; status: 'loading' | 'ready' | 'failed'; busy: boolean; retry: () => void; reload: () => void }
 
 const ProductsContext = createContext<Products | null>(null)
 
@@ -37,6 +44,7 @@ export function useProducts() {
 
 export function ProductsProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>([])
+  const [shops, setShops] = useState<Seller[]>([])
   const [savedAt, setSavedAt] = useState<number | null>(null)
   const [status, setStatus] = useState<Products['status']>('loading')
   const [attempt, setAttempt] = useState(0)
@@ -44,21 +52,22 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let current = true
-    fetchProducts()
+    fetchCatalogue()
       .then(
-        (list) => {
+        ({ products: list, shops: open }) => {
           if (!current) return
           setProducts(list)
+          setShops(open)
           setSavedAt(null)
           setStatus('ready')
-          saveCatalogue(list)
+          saveCatalogue(list, open)
           keepPhotos(list)
         },
         (error) => {
           if (!current) return
           console.warn('Products did not load:', error)
           const saved = readSaved()
-          if (saved) { setProducts(saved.products.map(complete)); setSavedAt(saved.at) }
+          if (saved) { setProducts(saved.products.map(complete)); setShops(saved.shops ?? []); setSavedAt(saved.at) }
           setStatus(saved ? 'ready' : 'failed')
         },
       )
@@ -86,7 +95,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look) }
   }, [savedAt])
 
-  return <ProductsContext value={{ products, savedAt, status, busy, retry, reload }}>{children}</ProductsContext>
+  return <ProductsContext value={{ products, shops, savedAt, status, busy, retry, reload }}>{children}</ProductsContext>
 }
 
 /** Shows its children once the products are here, and says what is happening until then. */

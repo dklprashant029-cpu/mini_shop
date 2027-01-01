@@ -1,4 +1,4 @@
-import type { Product } from './types'
+import type { Product, Seller } from './types'
 
 /*
  * What this device keeps for browsing without internet: the public catalogue and its photos.
@@ -7,11 +7,11 @@ import type { Product } from './types'
 
 const KEY = 'shop-catalogue-1' /* raise the number if Product changes */
 
-export function saveCatalogue(products: Product[]) {
-  try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), products })) } catch { /* storage can be full or unavailable */ }
+export function saveCatalogue(products: Product[], shops: Seller[]) {
+  try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), products, shops })) } catch { /* storage can be full or unavailable */ }
 }
 
-export function readSaved(): { at: number; products: Product[] } | null {
+export function readSaved(): { at: number; products: Product[]; shops?: Seller[] } | null {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null')
     return typeof saved?.at === 'number' && Array.isArray(saved.products) ? saved : null

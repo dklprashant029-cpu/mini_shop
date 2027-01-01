@@ -19,6 +19,7 @@ import { CartProvider, useCart } from '@/features/cart/cart'
 import { CataloguePage } from '@/features/catalog/CataloguePage'
 import { shopUrl } from '@/features/catalog/filters'
 import { ProductPage } from '@/features/catalog/ProductPage'
+import { SellerPage } from '@/features/catalog/SellerPage'
 import { ShopPage } from '@/features/catalog/ShopPage'
 import { SearchBox } from '@/features/catalog/components/SearchBox'
 import { OfflineNotice } from '@/features/catalog/components/OfflineNotice'
@@ -45,7 +46,7 @@ function Shell() {
   const how = useNavigationType()
   const last = useRef(pathname)
   /* Finding products has no place on the sign-in, checkout and admin pages of a small screen */
-  const browsing = pathname === '/' || pathname === '/shop' || pathname.startsWith('/product/')
+  const browsing = pathname === '/' || pathname === '/shop' || pathname.startsWith('/product/') || pathname.startsWith('/shops/')
 
   /* After a change of page, start at the top and tell screen readers. Back keeps its place. */
   useEffect(() => {
@@ -98,6 +99,7 @@ function Shell() {
           <Route index element={<CataloguePage />} />
           <Route path="shop" element={<ShopPage />} />
           <Route path="product/:id" element={<ProductPage />} />
+          <Route path="shops/:id" element={<SellerPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignupPage />} />
           <Route path="account" element={<RequireLogin><AccountPage /></RequireLogin>} />

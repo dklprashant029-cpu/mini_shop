@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Catalogue | / | Everyone |
 | Product details | /product/:id | Everyone |
+| A seller's shop | /shops/:id | Everyone |
 | Sign in and sign up | /login and /signup | Everyone |
 | Account | /account | Signed-in users |
 | Order review | /checkout | Signed-in users |
@@ -92,6 +93,7 @@ These rules decide which rows a user can read or change.
 - Everyone can read reviews, but not which account wrote one. A customer has one review per product, written through save_review.
 - Customers can delete their own review and admins can delete any.
 - A person can read only their own shop, and admins can read all. Writing goes through save_shop (the owner) and decide_shop (admins).
+- open_shops gives everyone the names and descriptions of approved shops, never their phone numbers.
 - admin_dashboard gives admins totals without customer names or emails.
 
 ## Browser and server

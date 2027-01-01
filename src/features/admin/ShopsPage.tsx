@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ShopStatus } from '@/features/seller/ShopStatus'
 import { decideShop, fetchShops, ShopError, type Shop } from '@/features/seller/shops'
+import { useProducts } from '@/features/catalog/products'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
 import { Waiting } from './admin'
@@ -39,6 +40,7 @@ const done = { approved: 'approved', refused: 'refused', suspended: 'suspended',
 
 function ShopCard({ loaded }: { loaded: Shop }) {
   const [shop, setShop] = useState(loaded)
+  const { reload } = useProducts()
   /* Refusing and suspending need a reason before they happen */
   const [asking, setAsking] = useState<'refused' | 'suspended' | null>(null)
   const [missing, setMissing] = useState(false)
@@ -54,6 +56,7 @@ function ShopCard({ loaded }: { loaded: Shop }) {
       await decideShop(shop, decision, why)
       setShop({ ...shop, status: decision, reason: why })
       setAsking(null)
+      reload() /* its products appear or disappear */
       toast(`${shop.name} ${done[decision]}`)
       heading.current?.focus() /* the button that was pressed has gone */
     } catch (error) {

@@ -6,6 +6,7 @@ import { useCart } from '@/features/cart/cart'
 import { ReviewsSection } from '@/features/reviews/ReviewsSection'
 import { useTitle } from '@/lib/use-title'
 import { PriceTag } from './components/PriceTag'
+import { SoldBy } from './components/SoldBy'
 import { StockBadge } from './components/StockBadge'
 import { useProducts, WhenLoaded } from './products'
 import type { Product } from './types'
@@ -40,6 +41,7 @@ function Details({ product }: { product: Product }) {
           <h1 className="text-3xl leading-tight wrap-anywhere lg:text-5xl">{product.name}</h1>
           <p className="text-2xl"><PriceTag paisa={product.price_paisa} /></p>
           <StockBadge stock={product.stock} />
+          <SoldBy product={product} link />
           <p className="max-w-prose text-muted-foreground">{product.description}</p>
           <Button className="w-full md:w-auto md:px-8" disabled={full} onClick={() => add(product.id)}>
             {product.stock < 1 ? 'Sold out' : 'Add to cart'}
