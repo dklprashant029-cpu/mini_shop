@@ -3,9 +3,11 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { NotFoundPage } from '@/NotFoundPage'
-import { Field, LongField } from '@/components/Field'
+import { Field, LongField, SelectField } from '@/components/Field'
+import { Tick } from '@/components/Tick'
 import { Button } from '@/components/ui/button'
 import { photoUrl, useProducts } from '@/features/catalog/products'
+import { categories, devices } from '@/features/catalog/shop-data'
 import type { Product } from '@/features/catalog/types'
 import { parseNpr } from '@/lib/money'
 import { useLoaded } from '@/lib/use-loaded'
@@ -97,6 +99,9 @@ function ProductForm({ product }: { product: Product | null }) {
         price_paisa: price!, stock: stock!,
         image_alt: text('alt'),
         active: data.has('active'),
+        category: text('category'),
+        brand: text('brand'),
+        works_with: devices.map((d) => d.id).filter((id) => data.getAll('works_with').includes(id)),
       }, photo?.blob ?? null)
       reload()
       toast(`${text('name')} saved`)
@@ -129,6 +134,20 @@ function ProductForm({ product }: { product: Product | null }) {
           <Field label="Price (NPR)" name="price" inputMode="decimal" autoComplete="off" defaultValue={product ? (product.price_paisa / 100).toFixed(2) : undefined} error={problems.price} />
           <Field label="Number in stock" name="stock" inputMode="numeric" autoComplete="off" defaultValue={product?.stock} error={problems.stock} hint="0 shows as sold out." />
         </div>
+        <div className="grid items-start gap-6 md:grid-cols-2">
+          <SelectField label="Category" name="category" defaultValue={product?.category ?? ''}>
+            <option value="">None</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </SelectField>
+          <Field label="Brand (optional)" name="brand" autoComplete="off" maxLength={60} defaultValue={product?.brand} />
+        </div>
+        <fieldset className="min-w-0">
+          <legend>Works with</legend>
+          <div className="grid md:grid-cols-2">
+            {devices.map((d) => <Tick key={d.id} name="works_with" value={d.id} defaultChecked={product?.works_with.includes(d.id)}>{d.label}</Tick>)}
+          </div>
+          <p className="text-sm text-muted-foreground">Customers can filter by these, so tick only what you’re sure of.</p>
+        </fieldset>
         <label className="flex min-h-11 items-center gap-3">
           <input type="checkbox" name="active" defaultChecked={product?.active ?? true} className="size-6 shrink-0 accent-brand" />
           <span>Show in the shop <span className="block text-sm text-muted-foreground">Untick to hide it. You can bring it back any time.</span></span>

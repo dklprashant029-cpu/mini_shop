@@ -1,19 +1,20 @@
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { cn } from 'cn'
 import { RatingLine } from '@/features/reviews/components/Stars'
 import type { Rating } from '@/features/reviews/reviews'
 import type { Product } from '../types'
 import { PriceTag } from './PriceTag'
 import { StockBadge } from './StockBadge'
 
-/** `rating` is null when nobody has reviewed the product, and missing when that isn't known. The name's link is stretched over the whole card; the button sits above it. */
-export function ProductCard({ product, rating, onAdd }: { product: Product; rating?: Rating | null; onAdd?: (id: string) => void }) {
+/** `rating` is null when nobody has reviewed the product, and missing when that isn't known. The name's link is stretched over the whole card; the button sits above it. `row` puts the photo beside the words. */
+export function ProductCard({ product, rating, row, onAdd }: { product: Product; row?: boolean; rating?: Rating | null; onAdd?: (id: string) => void }) {
   return (
-    <Card className="group relative h-full gap-0 p-2 transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lift has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand">
-      <img src={product.image_path} alt={product.image_alt} width={400} height={300} className="aspect-4/3 w-full rounded-md bg-muted object-cover" />
-      <div className="flex grow flex-col gap-4 p-3 pt-4">
-        <div className="flex items-start justify-between gap-4">
+    <Card className={cn('group relative h-full gap-0 p-2 transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lift has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand', row && 'flex-row items-start')}>
+      <img src={product.image_path} alt={product.image_alt} width={400} height={300} className={cn('aspect-4/3 w-full rounded-md bg-muted object-cover', row && 'aspect-square w-24 shrink-0 md:aspect-4/3 md:w-52')} />
+      <div className={cn('flex min-w-0 grow flex-col gap-4 p-3 pt-4', row && 'gap-2 self-stretch pt-2')}>
+        <div className={cn('flex items-start justify-between gap-4', row && 'flex-wrap gap-2')}>
           <h2 className="text-xl leading-snug wrap-anywhere">
             <Link to={`/product/${product.id}`} className="outline-none after:absolute after:inset-0 hover:underline">{product.name}</Link>
           </h2>

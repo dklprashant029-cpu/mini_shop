@@ -5,6 +5,7 @@ import { useTitle } from '@/lib/use-title'
 import { GoodToKnow } from './components/GoodToKnow'
 import { Hero } from './components/Hero'
 import { ProductCard } from './components/ProductCard'
+import { ShopBy } from './components/ShopBy'
 import { useProducts, WhenLoaded } from './products'
 
 export function CataloguePage() {
@@ -20,11 +21,14 @@ export function CataloguePage() {
         {products.length === 0 ? (
           <p className="mt-6">There is nothing in the shop right now. Please check back later.</p>
         ) : (
+          <>
+          <ShopBy />
           <ul id="products" tabIndex={-1} aria-label="Products" className="mt-6 grid scroll-mt-4 gap-6 outline-none lg:scroll-mt-24 md:grid-cols-2 lg:grid-cols-3">
             {products.map((p) => (
               <li key={p.id}><ProductCard product={p} rating={ratings && (ratings[p.id] ?? null)} onAdd={add} /></li>
             ))}
           </ul>
+          </>
         )}
         <GoodToKnow />
       </WhenLoaded>

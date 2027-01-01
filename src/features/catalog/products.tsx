@@ -2,7 +2,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { keepPhotos, readSaved, saveCatalogue } from './offline'
-import type { Product } from './types'
+import { complete, type Product } from './types'
 
 /** Rejects if the shop can't be reached, so the page can offer another try. */
 async function fetchProducts(): Promise<Product[]> {
@@ -10,13 +10,13 @@ async function fetchProducts(): Promise<Product[]> {
   if (!navigator.onLine) throw new Error('No internet connection')
   const { data, error } = await supabase
     .from('products')
-    .select('id, name, description, price_paisa, stock, image_path, image_alt, active')
+    .select('*') /* everything in this table is public */
     .eq('active', true)
     .order('name')
     .abortSignal(AbortSignal.timeout(15000))
     .returns<Product[]>()
   if (error) throw error
-  return data.map((p) => ({ ...p, image_path: photoUrl(p.image_path) }))
+  return data.map((p) => ({ ...complete(p), image_path: photoUrl(p.image_path) }))
 }
 
 /** A path starting with / is a file in public/; anything else is an uploaded photo. */
@@ -58,7 +58,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
           if (!current) return
           console.warn('Products did not load:', error)
           const saved = readSaved()
-          if (saved) { setProducts(saved.products); setSavedAt(saved.at) }
+          if (saved) { setProducts(saved.products.map(complete)); setSavedAt(saved.at) }
           setStatus(saved ? 'ready' : 'failed')
         },
       )

@@ -1,6 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 
 type Words = { label: string; hint?: ReactNode; error?: string }
@@ -15,6 +16,12 @@ export function Field({ label, hint, error, ...props }: Words & ComponentProps<'
 export function LongField({ label, hint, error, ...props }: Words & ComponentProps<'textarea'>) {
   const id = useId()
   return <Labelled {...{ id, label, hint, error }}><Textarea id={id} {...describe(id, hint, error)} {...props} /></Labelled>
+}
+
+/** The same, for choosing one of a few options. */
+export function SelectField({ label, hint, error, ...props }: Words & ComponentProps<'select'>) {
+  const id = useId()
+  return <Labelled {...{ id, label, hint, error }}><NativeSelect id={id} {...describe(id, hint, error)} {...props} /></Labelled>
 }
 
 const describe = (id: string, hint?: ReactNode, error?: string) => ({

@@ -1,0 +1,74 @@
+import { Search } from 'lucide-react'
+import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { matches, shopUrl, wordsOf } from '../filters'
+import { useProducts } from '../products'
+import { categories } from '../shop-data'
+import { PriceTag } from './PriceTag'
+
+/** Suggests products and categories while typing. The arrow keys move through them and Enter opens one. */
+export function SearchBox({ className = '' }: { className?: string }) {
+  const { products } = useProducts()
+  const { pathname } = useLocation()
+  const [query] = useSearchParams()
+  const go = useNavigate()
+  const id = useId()
+  /* On the Shop page the box shows what was searched for; elsewhere it starts empty */
+  const searched = pathname === '/shop' ? query.get('q') ?? '' : ''
+  const [was, setWas] = useState(searched)
+  const [text, setText] = useState(searched)
+  const [open, setOpen] = useState(false)
+  const [at, setAt] = useState(-1)
+  if (was !== searched) { setWas(searched); setText(searched) }
+
+  const words = wordsOf(text)
+  const found = words.length === 0 ? [] : products.map((p) => ({ p, score: matches(p, words) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score)
+  const kinds = words.length === 0 ? [] : categories.filter((c) => products.some((p) => p.category === c.id) && words.every((w) => c.label.toLowerCase().includes(w)))
+  const options: { to: string; show: ReactNode }[] = [
+    ...kinds.map((c) => ({ to: shopUrl({ category: [c.id] }), show: <><c.icon className="size-5 shrink-0 text-brand" aria-hidden="true" /><span>All in <strong>{c.label}</strong></span></> })),
+    ...found.slice(0, 5).map(({ p }) => ({
+      to: `/product/${p.id}`,
+      show: <>
+        <img src={p.image_path} alt="" width={48} height={36} className="aspect-4/3 w-12 shrink-0 rounded-md bg-muted object-cover" />
+        <span className="min-w-0 grow wrap-anywhere">{p.name}</span><span className="text-sm"><PriceTag paisa={p.price_paisa} /></span>
+      </>,
+    })),
+    ...(found.length > 5 ? [{ to: shopUrl({ q: text.trim() }), show: <span className="font-semibold text-brand">See all {found.length} results</span> }] : []),
+  ]
+  const showing = open && words.length > 0
+
+  const visit = (to: string) => { setOpen(false); setAt(-1); go(to) }
+  const submit = (e: FormEvent) => { e.preventDefault(); visit(showing && options[at] ? options[at].to : shopUrl({ q: text.trim() })) }
+  const keys = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && showing) { e.preventDefault(); setOpen(false); setAt(-1) }
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || options.length === 0) return
+    e.preventDefault()
+    setOpen(true)
+    /* -1 is the box itself, between the last suggestion and the first */
+    const n = options.length + 1
+    setAt((i) => (i + 1 + (e.key === 'ArrowDown' ? 1 : n - 1)) % n - 1)
+  }
+
+  return (
+    <form role="search" onSubmit={submit} className={`relative z-30 ${className}`} onBlur={() => { setOpen(false); setAt(-1) }}>
+      <Search className="pointer-events-none absolute left-3 mt-3 size-5 text-muted-foreground" aria-hidden="true" />
+      <input
+        type="search" name="q" value={text} maxLength={80} autoComplete="off" enterKeyHint="search" placeholder="Search products" aria-label="Search products"
+        role="combobox" aria-expanded={showing && options.length > 0} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={showing && at >= 0 ? `${id}-${at}` : undefined}
+        className="h-11 w-full min-w-0 rounded-md border border-input bg-card pr-3 pl-10 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        onChange={(e) => { setText(e.target.value); setOpen(true); setAt(-1) }} onFocus={() => setOpen(true)} onKeyDown={keys}
+      />
+      <p role="status" className="sr-only">{showing && (options.length === 0 ? 'No suggestions' : `${options.length} suggestions`)}</p>
+      <div className={showing ? 'absolute inset-x-0 top-full mt-2 overflow-hidden rounded-lg border bg-card shadow-lift lg:right-0 lg:left-auto lg:w-96' : 'hidden'}>
+        <div id={`${id}-list`} role="listbox" aria-label="Suggestions">
+          {options.map(({ to, show }, i) => (
+            /* Keeping the pointer from taking the focus stops the list closing before the click arrives */
+            <div key={to} id={`${id}-${i}`} role="option" aria-selected={i === at} className="flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2 hover:bg-muted aria-selected:bg-muted aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-brand"
+              onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => visit(to)}>{show}</div>
+          ))}
+        </div>
+        {options.length === 0 && <p className="p-4 text-muted-foreground">No products match “{text.trim()}”.</p>}
+      </div>
+    </form>
+  )
+}

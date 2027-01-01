@@ -8,4 +8,13 @@ export type Product = {
   image_path: string
   image_alt: string
   active: boolean
+  /** An id from `categories` in shop-data.ts, or empty */
+  category: string
+  brand: string
+  /** Ids from `devices` in shop-data.ts */
+  works_with: string[]
+  created_at: string
 }
+
+/** Fills in the newer details, for a catalogue saved on a phone before they existed. */
+export const complete = (p: Partial<Product>) => ({ category: '', brand: '', works_with: [], created_at: '', ...p }) as Product

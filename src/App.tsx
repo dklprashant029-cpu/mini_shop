@@ -16,10 +16,13 @@ import { SignupPage } from '@/features/auth/SignupPage'
 import { CartSheet } from '@/features/cart/CartSheet'
 import { CartProvider, useCart } from '@/features/cart/cart'
 import { CataloguePage } from '@/features/catalog/CataloguePage'
+import { shopUrl } from '@/features/catalog/filters'
 import { ProductPage } from '@/features/catalog/ProductPage'
+import { ShopPage } from '@/features/catalog/ShopPage'
+import { SearchBox } from '@/features/catalog/components/SearchBox'
 import { OfflineNotice } from '@/features/catalog/components/OfflineNotice'
-import { ProductsProvider } from '@/features/catalog/products'
-import { isSample, shopName } from '@/features/catalog/shop-data'
+import { ProductsProvider, useProducts } from '@/features/catalog/products'
+import { categories, isSample, shopName } from '@/features/catalog/shop-data'
 import { CheckoutPage } from '@/features/checkout/CheckoutPage'
 import { ReturnPage } from '@/features/checkout/ReturnPage'
 import { OrderPage } from '@/features/orders/OrderPage'
@@ -38,6 +41,8 @@ function Shell() {
   const { data: isAdmin = false } = useIsAdmin()
   const how = useNavigationType()
   const last = useRef(pathname)
+  /* Finding products has no place on the sign-in, checkout and admin pages of a small screen */
+  const browsing = pathname === '/' || pathname === '/shop' || pathname.startsWith('/product/')
 
   /* After a change of page, start at the top and tell screen readers. Back keeps its place. */
   useEffect(() => {
@@ -68,10 +73,11 @@ function Shell() {
       )}
       {/* Stays in view on desktop only: phones already have the bar at the bottom */}
       <header className="mx-auto w-full max-w-6xl px-2 pt-2 lg:sticky lg:top-0 lg:z-40 lg:px-4 lg:pt-3">
-        <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted py-1.5 pr-1.5 pl-3 lg:shadow-card">
-          <Link to="/" className="flex min-h-11 items-center gap-2 font-bold tracking-tight lg:text-lg">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 rounded-lg border bg-muted py-1.5 pr-1.5 pl-3 lg:flex-nowrap lg:shadow-card">
+          <Link to="/" className="flex min-h-11 items-center gap-2 font-bold tracking-tight lg:shrink-0 lg:text-lg">
             <img src="/favicon.svg" alt="" width={28} height={28} className="size-7" />{shopName}
           </Link>
+          <SearchBox className={`order-last w-full pt-1.5 pr-1.5 pb-1 lg:order-none lg:w-auto lg:max-w-xs lg:grow lg:p-0 ${browsing ? '' : 'hidden lg:block'}`} />
           <div className="flex items-center gap-2">
             <Nav className="hidden lg:flex" isAdmin={isAdmin} onCart={openCart} />
             <Button variant="ghost" size="icon" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={flip}>
@@ -80,12 +86,14 @@ function Shell() {
           </div>
         </div>
       </header>
+      {browsing && <Categories />}
       {/* Only the catalogue has nothing half-written on it */}
       <UpdateNotice safe={count === 0 && !cartOpen && pathname === '/'} />
       <OfflineNotice />
       <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-6xl grow px-4 py-6 outline-none lg:py-8">
         <Routes>
           <Route index element={<CataloguePage />} />
+          <Route path="shop" element={<ShopPage />} />
           <Route path="product/:id" element={<ProductPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignupPage />} />
@@ -112,6 +120,23 @@ function Shell() {
         style={{ '--normal-bg': 'var(--card)', '--normal-text': 'var(--foreground)', '--normal-border': 'var(--border)', '--border-radius': 'var(--radius)' } as React.CSSProperties}
       />
     </div>
+  )
+}
+
+/** Desktop only; phones have the same choices on the home page and under Filters. */
+function Categories() {
+  const { products } = useProducts()
+  const { search } = useLocation()
+  const link = 'flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-muted aria-[current=page]:text-brand'
+  const kinds = categories.filter((c) => products.some((p) => p.category === c.id))
+  if (kinds.length === 0) return null
+  return (
+    <nav aria-label="Categories" className="mx-auto hidden w-full max-w-6xl flex-wrap justify-center px-4 pt-1 lg:flex">
+      {kinds.map((c) => {
+        const to = shopUrl({ category: [c.id] })
+        return <Link key={c.id} to={to} aria-current={to === `/shop${search}` ? 'page' : undefined} className={link}>{c.label}</Link>
+      })}
+    </nav>
   )
 }
 

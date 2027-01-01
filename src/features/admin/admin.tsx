@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth'
-import type { Product } from '@/features/catalog/types'
+import { complete, type Product } from '@/features/catalog/types'
 import { supabase } from '@/lib/supabase'
 import { useLoaded } from '@/lib/use-loaded'
 import { useTitle } from '@/lib/use-title'
@@ -10,8 +10,6 @@ import { useTitle } from '@/lib/use-title'
  * Everything here only decides what to show. The database and photo storage check the
  * admin role themselves (supabase/schema.sql), so a customer who skips these pages is still refused.
  */
-
-const columns = 'id, name, description, price_paisa, stock, image_path, image_alt, active'
 
 function shop() {
   if (!supabase) throw new Error('Supabase is not set up')
@@ -58,19 +56,19 @@ export function Waiting({ what, failed, retry }: { what: string; failed: boolean
 
 /** Every product, hidden ones too. Here image_path stays as it is stored. */
 export async function fetchAll() {
-  const { data, error } = await shop().from('products').select(columns).order('name').abortSignal(AbortSignal.timeout(15000)).returns<Product[]>()
+  const { data, error } = await shop().from('products').select('*').order('name').abortSignal(AbortSignal.timeout(15000)).returns<Product[]>()
   if (error) throw error
-  return data
+  return data.map(complete)
 }
 
 export async function fetchOne(id: string) {
-  const { data, error } = await shop().from('products').select(columns).eq('id', id).abortSignal(AbortSignal.timeout(15000)).maybeSingle<Product>()
+  const { data, error } = await shop().from('products').select('*').eq('id', id).abortSignal(AbortSignal.timeout(15000)).maybeSingle<Product>()
   if (error?.code === '22P02') return null /* the address doesn't hold a real ID */
   if (error) throw error
-  return data
+  return data && complete(data)
 }
 
-export type Details = Omit<Product, 'id' | 'image_path'>
+export type Details = Omit<Product, 'id' | 'image_path' | 'created_at'>
 
 /** Its message is written for the shop's owner. */
 export class SaveError extends Error {}
@@ -78,7 +76,7 @@ export class SaveError extends Error {}
 /** Adds a product, or saves only what changed, so an old form can't undo a newer stock number. */
 export async function saveProduct(was: Product | null, details: Details, photo: Blob | null) {
   const change: Partial<Product> = was
-    ? Object.fromEntries(Object.entries(details).filter(([k, v]) => v !== was[k as keyof Details]))
+    ? Object.fromEntries(Object.entries(details).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(was[k as keyof Details])))
     : { ...details }
   const photos = shop().storage.from('product-images')
   if (photo) {
